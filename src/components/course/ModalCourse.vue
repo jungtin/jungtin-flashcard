@@ -1,103 +1,58 @@
-<template>
-<!-- Modal -->
-<div class="modal fade" id="modal-course" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">{{ modalAttrs.title }} Course</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <form @submit="submit" @keydown.ctrl.enter.exact="submit">
-                <div class="modal-body">
-                    <form>
-                        <BaseInput type="text" id="product-name" :validator="$v.name" label="Name" v-model="$v.name.$model" />
+<script setup>
+import { computed, reactive, ref } from 'vue'
+import { useVuelidate } from '@vuelidate/core'
+import { required } from '@vuelidate/validators'
+import BaseInput from '@/components/ui/BaseInput.vue'
+import { useBootstrapModal } from '@/composables/use-bootstrap-modal'
+import { useCourseStore } from '@/stores/courses'
 
-                        <div class="form-group">
-                            <label for="course-description" class="col-form-label">Description:</label>
-                            <textarea class="form-control" id="course-description" rows="5" v-model="description" />
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <small class="text-muted mr-auto">*Submit nhanh với Ctrl + Enter</small>
-                    <button
-                        type="submit"
-                        :class="['btn', modalAttrs.classes]"
-                        :disabled="$v.$errors.length"
-                    >
-                        {{ modalAttrs.title }}
-                    </button>
-                </div> <!-- End Footer -->
-            </form>
-        </div> <!-- End Content -->
-    </div>
-  </div>
-  <!-- End Modal -->
-</template>
+const courseStore = useCourseStore()
+const editingId = ref(null)
+const form = reactive({ name: '', description: '' })
+const v$ = useVuelidate({ name: { required } }, form, { $stopPropagation: true }) // keep out of the parent's validation
+const modal = useBootstrapModal('modalElement', { onHidden: () => v$.value.$reset() })
+const title = computed(() => (editingId.value ? 'Update' : 'Create'))
 
-<script>
-/* eslint-disable vue/no-unused-components */
-import * as courseService from "@/composables/course/course-service"
-import {
-    minValue,
-    required,
-    numeric,
-    integer
-} from "@vuelidate/validators"
-import $ from "jquery"
+/* open() creates, open(course) edits */
+function open(course) {
+  editingId.value = course?.id ?? null
+  form.name = course?.name ?? ''
+  form.description = course?.description ?? ''
+  modal.show()
+}
 
-import {
-    toRefs
-} from 'vue';
-import BaseInput from '@/components/ui/BaseInput.vue';
+async function submit() {
+  if (!(await v$.value.$validate())) return
 
-export default {
-    components: {
-        BaseInput
-    },
-    mounted() {
-        const vm = this; // phải dùng cái này
-        $('#modal-course').on('hidden.bs.modal', function (e) {
-            vm.$v.$reset();
-        })
-    },
-    validations() {
-        return {
-            name: {
-                required
-            },
-        }
-    },
-    methods: {
-        submit() {
-            this.$v.$touch();
-            if (!this.$v.$error)
-                this.modalAttrs.clickEvent()
-        }
-    },
-    setup() {
-        const MODAL_STATE = courseService.MODAL_STATE;
-        const modalData = courseService.modalData;
-        const modalAttrs = courseService.modalAttrs;
-        const openModal = courseService.openModal;
+  const data = { ...form }
+  if (editingId.value) courseStore.update(editingId.value, data)
+  else courseStore.create(data)
+  modal.hide()
+}
 
-        const {
-            name,
-            description,
-        } = toRefs(modalData);
-
-        return {
-            /* Fields */
-            name,
-            description,
-
-            modalAttrs,
-        };
-    },
-};
+defineExpose({ open })
 </script>
 
-<style>
-</style>
+<template>
+  <div ref="modalElement" class="modal fade" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <form class="modal-content" @submit.prevent="submit" @keydown.ctrl.enter.exact.prevent="submit">
+        <div class="modal-header">
+          <h5 class="modal-title">{{ title }} Course</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <BaseInput id="course-name" v-model="v$.name.$model" label="Name" :errors="v$.name.$errors" />
+          <div class="mb-3">
+            <label for="course-description" class="col-form-label">Description:</label>
+            <textarea id="course-description" v-model="form.description" class="form-control" rows="5"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <small class="text-muted me-auto">*Submit nhanh với Ctrl + Enter</small>
+          <button type="submit" :class="['btn', editingId ? 'btn-warning' : 'btn-success']">{{ title }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</template>

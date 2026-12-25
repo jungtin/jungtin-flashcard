@@ -1,18 +1,10 @@
-<template>
-  <AppNavbar/>
-  <router-view></router-view>
-</template>
-
-<script>
-import AppNavbar from '@/components/layout/AppNavbar.vue';
-
-export default {
-  components: {
-    AppNavbar
-  }
-}
+<script setup>
+import AppNavbar from '@/components/layout/AppNavbar.vue'
+import AppToast from '@/components/layout/AppToast.vue'
 </script>
 
-<style>
-
-</style>
+<template>
+  <AppNavbar />
+  <AppToast />
+  <router-view />
+</template>

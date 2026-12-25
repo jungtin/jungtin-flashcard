@@ -1,34 +1,50 @@
 # Jungtin Flashcard
 
-Mini project dùng để ứng dụng các kiến thức đã được dạy trên khoá học Udemy
+A mini project to practise what I learned in a Udemy course.
 
-## Miêu tả
+## About
 
-> Ứng dụng được lấy ý tưởng từ app "memory", web app cho phép học thuộc lòng bằng flashcard
-> Lúc này đồng thời mình đang học tiếng Nhật nên rất cần app giống nv
-> Sẵn tiện làm luôn
+> The idea comes from the "memory" app: a web app for memorising things with flashcards.
+> I was learning Japanese at the time and really needed an app like that,
+> so I built one along the way.
 
-## Tính năng
+## Features
 
-- Quản lý khoá học (thêm, sửa và xoá) (*1 khoá học có nhiều section)
-- Quản lý mục (thêm, sửa, xoá & chỉnh thứ tự) (*1 mục có nhiều câu hỏi, từ khoá)
-- Quản lý câu hỏi từ khoá (thêm, sửa và xoá)
-- Thêm nhiều từ khoá, câu hỏi dùng lúc (sử dụng google spreadsheet format)
+- Manage courses (add, edit, delete). A course has many chapters.
+- Manage chapters (add, edit, delete, reorder). A chapter has many questions or keywords.
+- Manage questions and keywords (add, edit, delete).
+- Practise them as flashcards.
+- Add many questions at once by pasting from a Google Spreadsheet.
 
-Hiện tại đang được deploy tại [Jungtin Flashcard](https://jungtin-flash-card.web.app/)
+Deployed at [Jungtin Flashcard](https://jungtin-flash-card.web.app/).
+
+## Development
+
+Requires Node 24.
+
+```bash
+npm install
+npm run dev     # local server, connected to the real database
+npm test
+npm run lint
+npm run build
+```
+
+See [docs/guidelines.md](docs/guidelines.md) for conventions and [docs/migration.md](docs/migration.md) for the architecture.
 
 ## Screenshots
-Quản lý course/khoá học
+
+Courses
 <p align="center">
   <img src="https://github.com/jungtin/jungtin-flashcard/blob/master/readme/1.jpeg">
 </p>
 
-Quản lý category/section/mục
+Chapters
 <p align="center">
   <img src="https://github.com/jungtin/jungtin-flashcard/blob/master/readme/2.jpeg">
 </p>
 
-Quản lý question/câu hỏi
+Questions
 <p align="center">
   <img src="https://github.com/jungtin/jungtin-flashcard/blob/master/readme/3.jpeg">
 </p>

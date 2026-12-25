@@ -1,0 +1,49 @@
+import { computed, ref, watch } from 'vue'
+import { pickNext } from '@/utils/questions'
+
+/* All the logic of a practice session; the component only renders it */
+export function usePractice(questions, { maxStack = 5 } = {}) {
+  const scores = ref({})
+  const currentId = ref(null)
+  const answer = ref('')
+  const isCorrect = ref(null)
+  const reversed = ref(false)
+
+  const remaining = computed(() =>
+    questions.value
+      .map((question) => ({ ...question, answeredNumber: scores.value[question.id] ?? 0 }))
+      .filter((question) => question.answeredNumber < maxStack),
+  )
+
+  /* The last answered card stays visible even after it is completed */
+  const current = computed(() => questions.value.find((question) => question.id === currentId.value))
+
+  const card = computed(() => {
+    if (!current.value) return null
+    const { original, learning } = current.value
+    return reversed.value
+      ? { question: learning, answer: original }
+      : { question: original, answer: learning }
+  })
+
+  function next() {
+    currentId.value = pickNext(remaining.value, currentId.value)?.id ?? null
+    answer.value = ''
+    isCorrect.value = null
+  }
+
+  function submit() {
+    if (!card.value) return
+    if (isCorrect.value !== null) return next()
+
+    isCorrect.value = answer.value === card.value.answer
+    if (isCorrect.value) {
+      scores.value[currentId.value] = (scores.value[currentId.value] ?? 0) + 1
+    }
+  }
+
+  watch(reversed, next) /* switching direction must not reveal the answer */
+  watch(questions, next, { immediate: true })
+
+  return { answer, card, isCorrect, maxStack, next, remaining, reversed, submit }
+}

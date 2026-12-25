@@ -1,89 +1,49 @@
-<template>
-<!-- Modal -->
-<div class="modal fade" id="modal-chapter" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Update Chapter</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <form @submit="submit" @keydown.ctrl.enter.exact="submit">
-                <div class="modal-body">
-                    <form @submit.prevent="submit">
-                        <BaseInput type="text" id="modal-chapter-name" :validator="$v.name" label="Name" v-model="$v.name.$model" />
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <small class="text-muted mr-auto">*Submit nhanh với Ctrl + Enter</small>
-                    <button
-                        type="button"
-                        class="btn btn-success"
-                        :disabled="$v.$errors.length"
-                    >
-                        Update
-                    </button>
-                </div> <!-- End Footer -->
-            </form>
-        </div> <!-- End Content -->
-    </div>
-  </div>
-  <!-- End Modal -->
-</template>
+<script setup>
+import { reactive, ref } from 'vue'
+import { useVuelidate } from '@vuelidate/core'
+import { required } from '@vuelidate/validators'
+import BaseInput from '@/components/ui/BaseInput.vue'
+import { useBootstrapModal } from '@/composables/use-bootstrap-modal'
+import { useChapterStore } from '@/stores/chapters'
 
-<script>
-/* eslint-disable vue/no-unused-components */
-import * as chapterService from "@/composables/chapter/chapter-service";
-import {
-    required
-} from "@vuelidate/validators"
-import $ from "jquery"
+const chapterStore = useChapterStore()
+const editingId = ref(null)
+const form = reactive({ name: '' })
+const v$ = useVuelidate({ name: { required } }, form, { $stopPropagation: true }) // keep out of the parent's validation
+const modal = useBootstrapModal('modalElement', { onHidden: () => v$.value.$reset() })
 
-import {
-    toRefs
-} from 'vue';
-import BaseInput from '@/components/ui/BaseInput.vue';
+function open(chapter) {
+  editingId.value = chapter.id
+  form.name = chapter.name
+  modal.show()
+}
 
-export default {
-    components: {
-        BaseInput
-    },
-    mounted() {
-        const vm = this; // phải dùng cái này
-        $('#modal-chapter').on('hidden.bs.modal', function (e) {
-            vm.$v.$reset();
-        })
-    },
-    validations() {
-        return {
-            name: {
-                required
-            },
-        }
-    },
-    methods: {
-        submit() {
-            this.$v.$touch();
-            if (!this.$v.$error)
-                this.handleUpdateChapter();
-        }
-    },
-    setup() {
-        const {
-            name
-        } = toRefs(chapterService.modalFormData);
-        
-        const handleUpdateChapter = chapterService.handleUpdateChapter;
+async function submit() {
+  if (!(await v$.value.$validate())) return
 
-        return {
-            name,
+  chapterStore.rename(editingId.value, form.name)
+  modal.hide()
+}
 
-            handleUpdateChapter
-        };
-    },
-};
+defineExpose({ open })
 </script>
 
-<style>
-</style>
+<template>
+  <div ref="modalElement" class="modal fade" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <form class="modal-content" @submit.prevent="submit" @keydown.ctrl.enter.exact.prevent="submit">
+        <div class="modal-header">
+          <h5 class="modal-title">Update Chapter</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <BaseInput id="modal-chapter-name" v-model="v$.name.$model" label="Name" :errors="v$.name.$errors" />
+        </div>
+        <div class="modal-footer">
+          <small class="text-muted me-auto">*Submit nhanh với Ctrl + Enter</small>
+          <button type="submit" class="btn btn-success">Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</template>

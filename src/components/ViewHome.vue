@@ -5,17 +5,12 @@
         <h1>Website for your to practice Languages by using Flashcard</h1>
         <h5 class="lead mb-2">Pretty sure this will enormously help you to improve your shit</h5>
         <hr>
-        <router-link :to="{name: 'courses'}" v-slot="{ href }" custom>
-            <a :href="href" class="btn btn-success">Get Started</a>
-        </router-link>
+        <router-link :to="{ name: 'courses' }" class="btn btn-success">Get Started</router-link>
         
       </div>
     </div>
   </section>
 </template>
-
-<script>
-</script>
 
 <style scoped>
   #home-section {
