@@ -1,13 +1,14 @@
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useQuestionStore } from '@/stores/questions'
 import { parseBulk } from '@/utils/questions'
+import type { QuestionData } from '@/types'
 
 const questionStore = useQuestionStore()
 const router = useRouter()
 const input = ref('')
-const drafts = ref([])
+const drafts = ref<QuestionData[]>([])
 
 function preview() {
   drafts.value.push(...parseBulk(input.value))

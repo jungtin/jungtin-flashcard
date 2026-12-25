@@ -1,11 +1,8 @@
-<script setup>
+<script setup lang="ts">
 import { onUnmounted, watch } from 'vue'
 import { useQuestionStore } from '@/stores/questions'
 
-const props = defineProps({
-  courseId: { type: String, required: true },
-  chapterId: { type: String, required: true },
-})
+const props = defineProps<{ courseId: string; chapterId: string }>()
 
 const questionStore = useQuestionStore()
 const tabs = [
@@ -17,7 +14,7 @@ const tabs = [
 
 watch(
   () => [props.courseId, props.chapterId],
-  ([courseId, chapterId]) => questionStore.subscribe(courseId, chapterId),
+  () => questionStore.subscribe(props.courseId, props.chapterId),
   { immediate: true },
 )
 onUnmounted(questionStore.unsubscribe)

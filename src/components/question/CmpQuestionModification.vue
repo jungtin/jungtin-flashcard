@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { reactive, ref } from 'vue'
 import UIQuestionItem from '@/components/question/UIQuestionItem.vue'
 import { useQuestionStore } from '@/stores/questions'

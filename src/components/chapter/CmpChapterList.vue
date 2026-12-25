@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { reactive, useTemplateRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useVuelidate } from '@vuelidate/core'
@@ -7,12 +7,13 @@ import ModalChapter from '@/components/chapter/ModalChapter.vue'
 import UIChapterItem from '@/components/chapter/UIChapterItem.vue'
 import { useChapterStore } from '@/stores/chapters'
 import { useCourseStore } from '@/stores/courses'
+import type { Chapter } from '@/types'
 
 const courseStore = useCourseStore()
 const chapterStore = useChapterStore()
 const route = useRoute()
 const router = useRouter()
-const modal = useTemplateRef('chapterModal')
+const modal = useTemplateRef<InstanceType<typeof ModalChapter>>('chapterModal')
 
 const form = reactive({ name: '' })
 const v$ = useVuelidate({ name: { required } }, form)
@@ -26,7 +27,7 @@ async function submit() {
   }
 }
 
-async function confirmRemove(chapter) {
+async function confirmRemove(chapter: Chapter) {
   if (!confirm(`Do you really want to remove the [${chapter.name}] chapter?`)) return
 
   const removed = await chapterStore.remove(chapter.id)
@@ -58,7 +59,7 @@ async function confirmRemove(chapter) {
       v-for="chapter in chapterStore.sortedChapters"
       :key="chapter.id"
       :chapter="chapter"
-      @edit="modal.open(chapter)"
+      @edit="modal?.open(chapter)"
       @remove="confirmRemove(chapter)"
       @move="chapterStore.move(chapter.id, $event)"
     />

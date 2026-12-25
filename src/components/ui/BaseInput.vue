@@ -1,12 +1,17 @@
-<script setup>
-const model = defineModel({ type: String })
+<script setup lang="ts">
+import type { ErrorObject } from '@vuelidate/core'
 
-defineProps({
-  label: { type: String, required: true },
-  id: { type: String, required: true },
-  type: { type: String, default: 'text' },
-  errors: { type: Array, default: () => [] },
-})
+const model = defineModel<string>()
+
+withDefaults(
+  defineProps<{
+    label: string
+    id: string
+    type?: string
+    errors?: ErrorObject[]
+  }>(),
+  { type: 'text', errors: () => [] },
+)
 </script>
 
 <template>

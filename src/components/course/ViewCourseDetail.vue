@@ -1,12 +1,10 @@
-<script setup>
+<script setup lang="ts">
 import { onUnmounted, watch } from 'vue'
 import CmpChapterList from '@/components/chapter/CmpChapterList.vue'
 import { useChapterStore } from '@/stores/chapters'
 import { useCourseStore } from '@/stores/courses'
 
-const props = defineProps({
-  courseId: { type: String, required: true },
-})
+const props = defineProps<{ courseId: string }>()
 
 const courseStore = useCourseStore()
 const chapterStore = useChapterStore()

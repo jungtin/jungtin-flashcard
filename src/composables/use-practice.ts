@@ -1,12 +1,14 @@
 import { computed, ref, watch } from 'vue'
 import { pickNext } from '@/utils/questions'
+import type { Ref } from 'vue'
+import type { Question } from '@/types'
 
 /* All the logic of a practice session; the component only renders it */
-export function usePractice(questions, { maxStack = 5 } = {}) {
-  const scores = ref({})
-  const currentId = ref(null)
+export function usePractice(questions: Readonly<Ref<Question[]>>, { maxStack = 5 } = {}) {
+  const scores = ref<Record<string, number>>({})
+  const currentId = ref<string | null>(null)
   const answer = ref('')
-  const isCorrect = ref(null)
+  const isCorrect = ref<boolean | null>(null)
   const reversed = ref(false)
 
   const remaining = computed(() =>
@@ -33,7 +35,7 @@ export function usePractice(questions, { maxStack = 5 } = {}) {
   }
 
   function submit() {
-    if (!card.value) return
+    if (!card.value || currentId.value === null) return
     if (isCorrect.value !== null) return next()
 
     isCorrect.value = answer.value === card.value.answer

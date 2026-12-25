@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { toRef } from 'vue'
 import { usePractice } from '@/composables/use-practice'
 import { useQuestionStore } from '@/stores/questions'

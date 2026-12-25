@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { useQuestionStore } from '@/stores/questions'
 
 const questionStore = useQuestionStore()

@@ -1,11 +1,11 @@
-<script setup>
+<script setup lang="ts">
 import IconArrowUp from '@/components/ui/IconArrowUp.vue'
 import IconArrowDown from '@/components/ui/IconArrowDown.vue'
 
-defineProps({
-  chapter: { type: Object, required: true },
-})
-defineEmits(['edit', 'remove', 'move'])
+import type { Chapter } from '@/types'
+
+defineProps<{ chapter: Chapter }>()
+defineEmits<{ edit: []; remove: []; move: [offset: -1 | 1] }>()
 </script>
 
 <template>

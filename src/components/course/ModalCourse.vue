@@ -1,20 +1,21 @@
-<script setup>
+<script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
 import { useVuelidate } from '@vuelidate/core'
 import { required } from '@vuelidate/validators'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import { useBootstrapModal } from '@/composables/use-bootstrap-modal'
 import { useCourseStore } from '@/stores/courses'
+import type { Course } from '@/types'
 
 const courseStore = useCourseStore()
-const editingId = ref(null)
+const editingId = ref<string | null>(null)
 const form = reactive({ name: '', description: '' })
 const v$ = useVuelidate({ name: { required } }, form, { $stopPropagation: true }) // keep out of the parent's validation
 const modal = useBootstrapModal('modalElement', { onHidden: () => v$.value.$reset() })
 const title = computed(() => (editingId.value ? 'Update' : 'Create'))
 
 /* open() creates, open(course) edits */
-function open(course) {
+function open(course?: Course) {
   editingId.value = course?.id ?? null
   form.name = course?.name ?? ''
   form.description = course?.description ?? ''

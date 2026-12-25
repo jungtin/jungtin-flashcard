@@ -25,6 +25,7 @@ Requires Node 24.
 ```bash
 npm install
 npm run dev     # local server, connected to the real database
+npm run type-check
 npm test
 npm run lint
 npm run build

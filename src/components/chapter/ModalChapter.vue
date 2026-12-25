@@ -1,25 +1,26 @@
-<script setup>
+<script setup lang="ts">
 import { reactive, ref } from 'vue'
 import { useVuelidate } from '@vuelidate/core'
 import { required } from '@vuelidate/validators'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import { useBootstrapModal } from '@/composables/use-bootstrap-modal'
 import { useChapterStore } from '@/stores/chapters'
+import type { Chapter } from '@/types'
 
 const chapterStore = useChapterStore()
-const editingId = ref(null)
+const editingId = ref<string | null>(null)
 const form = reactive({ name: '' })
 const v$ = useVuelidate({ name: { required } }, form, { $stopPropagation: true }) // keep out of the parent's validation
 const modal = useBootstrapModal('modalElement', { onHidden: () => v$.value.$reset() })
 
-function open(chapter) {
+function open(chapter: Chapter) {
   editingId.value = chapter.id
   form.name = chapter.name
   modal.show()
 }
 
 async function submit() {
-  if (!(await v$.value.$validate())) return
+  if (!(await v$.value.$validate()) || !editingId.value) return
 
   chapterStore.rename(editingId.value, form.name)
   modal.hide()

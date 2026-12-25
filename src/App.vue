@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import AppNavbar from '@/components/layout/AppNavbar.vue'
 import AppToast from '@/components/layout/AppToast.vue'
 </script>

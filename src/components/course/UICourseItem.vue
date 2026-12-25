@@ -1,8 +1,8 @@
-<script setup>
-defineProps({
-  course: { type: Object, required: true },
-})
-defineEmits(['edit', 'remove'])
+<script setup lang="ts">
+import type { Course } from '@/types'
+
+defineProps<{ course: Course }>()
+defineEmits<{ edit: []; remove: [] }>()
 </script>
 
 <template>

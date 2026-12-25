@@ -3,15 +3,22 @@ import { defineStore } from 'pinia'
 import * as repository from '@/services/chapter-repository'
 import { useToastStore } from '@/stores/toast'
 import { appendChapter, moveChapter, removeChapter, sortChapters } from '@/utils/chapter-order'
+import type { Chapter } from '@/types'
+import type { Unsubscribe } from 'firebase/firestore'
 
 export const useChapterStore = defineStore('chapters', () => {
   const toast = useToastStore()
-  const chapters = shallowRef([])
+  const chapters = shallowRef<Chapter[]>([])
   const sortedChapters = computed(() => sortChapters(chapters.value))
-  let courseId = null
-  let stop = null
+  let courseId: string | null = null
+  let stop: Unsubscribe | null = null
 
-  function subscribe(id) {
+  function requireCourseId() {
+    if (!courseId) throw new Error('No course is open')
+    return courseId
+  }
+
+  function subscribe(id: string) {
     unsubscribe()
     courseId = id
     stop = repository.watchChapters(id, (data) => (chapters.value = data), console.error)
@@ -23,24 +30,25 @@ export const useChapterStore = defineStore('chapters', () => {
     chapters.value = []
   }
 
-  const add = (name) =>
+  const add = (name: string) =>
     toast.run('create', 'chapter', () => {
-      const chapter = { id: repository.newChapterId(courseId), name }
-      return repository.commitChapterChanges(courseId, appendChapter(chapters.value, chapter))
+      const id = requireCourseId()
+      const chapter = { id: repository.newChapterId(id), name }
+      return repository.commitChapterChanges(id, appendChapter(chapters.value, chapter))
     })
 
-  const rename = (id, name) =>
-    toast.run('update', 'chapter', () => repository.updateChapter(courseId, id, { name }))
+  const rename = (id: string, name: string) =>
+    toast.run('update', 'chapter', () => repository.updateChapter(requireCourseId(), id, { name }))
 
-  function move(id, offset) {
+  function move(id: string, offset: -1 | 1) {
     const patches = moveChapter(chapters.value, id, offset)
     if (Object.keys(patches).length === 0) return
-    return toast.run('update', 'chapter', () => repository.commitChapterChanges(courseId, { patches }))
+    return toast.run('update', 'chapter', () => repository.commitChapterChanges(requireCourseId(), { patches }))
   }
 
-  const remove = (id) =>
+  const remove = (id: string) =>
     toast.run('delete', 'chapter', () =>
-      repository.commitChapterChanges(courseId, {
+      repository.commitChapterChanges(requireCourseId(), {
         patches: removeChapter(chapters.value, id),
         removeId: id,
       }),

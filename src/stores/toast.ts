@@ -1,15 +1,22 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 
+export interface Toast {
+  id: number
+  success: boolean
+  heading: string
+  content: string
+}
+
 export const useToastStore = defineStore('toast', () => {
-  const toasts = ref([])
+  const toasts = ref<Toast[]>([])
   let nextId = 0
 
-  function remove(id) {
+  function remove(id: number) {
     toasts.value = toasts.value.filter((toast) => toast.id !== id)
   }
 
-  function add(action, subject, success) {
+  function add(action: string, subject: string, success: boolean) {
     const id = nextId++
     toasts.value.push({
       id,
@@ -23,7 +30,7 @@ export const useToastStore = defineStore('toast', () => {
   }
 
   /* Await a write, then tell the user how it went. Returns true on success. */
-  async function run(action, subject, write) {
+  async function run(action: string, subject: string, write: () => Promise<unknown>) {
     try {
       await write()
       add(action, subject, true)

@@ -14,7 +14,7 @@ Every agent must follow this file when generating or modifying code or documenta
 | Kind | Style | Example |
 |---|---|---|
 | Component files `.vue` | PascalCase | `ViewCourse.vue` |
-| JavaScript files | kebab-case | `course-repository.js`, `use-practice.js` |
+| TypeScript files | kebab-case | `course-repository.ts`, `use-practice.ts` |
 | Documents in `docs/` | kebab-case | `guidelines.md` |
 | Folders | kebab-case, lowercase | `components/course/` |
 | Variables, functions | camelCase | `useBootstrapModal` |
@@ -26,7 +26,7 @@ Every agent must follow this file when generating or modifying code or documenta
 
 ## Stack
 
-- JavaScript (no TypeScript yet), Vue 3, Vite, Vue Router, Pinia, Firebase (modular API), Bootstrap 5.
+- TypeScript 6 in strict mode, Vue 3, Vite, Vue Router, Pinia, Firebase (modular API), Bootstrap 5.
 - No jQuery.
 
 ## Structure
@@ -52,6 +52,15 @@ Every agent must follow this file when generating or modifying code or documenta
   form validates the modal too.
 - Import with the `@/` alias.
 
+## TypeScript
+
+- All code is TypeScript. Components use `<script setup lang="ts">`. Do not add `.js` files.
+- Shared data shapes live in `src/types.ts`. Import them with `import type`.
+- Declare props and emits with types: `defineProps<...>()`, `defineEmits<...>()`.
+- No `any` and no `@ts-ignore`.
+- Type assertions on Firestore data belong only in `src/services/`.
+- Stay on TypeScript 6.0 until `typescript-eslint` supports 7.
+
 ## Data
 
 - Firestore path: `courses/{courseId}/chapters/{chapterId}/questions/{questionId}`.
@@ -61,6 +70,7 @@ Every agent must follow this file when generating or modifying code or documenta
 ## Before reporting a task as done
 
 ```bash
+npm run type-check
 npm run lint
 npm test
 npm run build
