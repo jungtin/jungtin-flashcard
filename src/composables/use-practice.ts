@@ -17,6 +17,13 @@ export function usePractice(questions: Readonly<Ref<Question[]>>, { maxStack = 5
       .filter((question) => question.answeredNumber < maxStack),
   )
 
+  /* 0 to 100: correct answers given out of all that are needed */
+  const progress = computed(() => {
+    const total = questions.value.length * maxStack
+    const left = remaining.value.reduce((sum, question) => sum + maxStack - question.answeredNumber, 0)
+    return total ? Math.round((1 - left / total) * 100) : 0
+  })
+
   /* The last answered card stays visible even after it is completed */
   const current = computed(() => questions.value.find((question) => question.id === currentId.value))
 
@@ -47,5 +54,5 @@ export function usePractice(questions: Readonly<Ref<Question[]>>, { maxStack = 5
   watch(reversed, next) /* switching direction must not reveal the answer */
   watch(questions, next, { immediate: true })
 
-  return { answer, card, isCorrect, maxStack, next, remaining, reversed, submit }
+  return { answer, card, isCorrect, maxStack, next, progress, remaining, reversed, submit }
 }
