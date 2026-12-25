@@ -1,4 +1,4 @@
-import { computed, shallowRef } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 import * as repository from '@/services/chapter-repository'
 import { useToastStore } from '@/stores/toast'
@@ -9,6 +9,7 @@ import type { Unsubscribe } from 'firebase/firestore'
 export const useChapterStore = defineStore('chapters', () => {
   const toast = useToastStore()
   const chapters = shallowRef<Chapter[]>([])
+  const loaded = ref(false)
   const sortedChapters = computed(() => sortChapters(chapters.value))
   let courseId: string | null = null
   let stop: Unsubscribe | null = null
@@ -21,13 +22,17 @@ export const useChapterStore = defineStore('chapters', () => {
   function subscribe(id: string) {
     unsubscribe()
     courseId = id
-    stop = repository.watchChapters(id, (data) => (chapters.value = data), console.error)
+    stop = repository.watchChapters(id, (data) => {
+        chapters.value = data
+        loaded.value = true
+      }, console.error)
   }
 
   function unsubscribe() {
     stop?.()
     stop = null
     chapters.value = []
+    loaded.value = false
   }
 
   const add = (name: string) =>
@@ -54,5 +59,5 @@ export const useChapterStore = defineStore('chapters', () => {
       }),
     )
 
-  return { chapters, sortedChapters, subscribe, unsubscribe, add, rename, move, remove }
+  return { chapters, loaded, sortedChapters, subscribe, unsubscribe, add, rename, move, remove }
 })
