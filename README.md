@@ -24,6 +24,7 @@ Requires Node 24.
 
 ```bash
 npm install
+cp .env.example .env.local   # then fill in your Firebase values
 npm run dev     # local server, connected to the real database
 npm run type-check
 npm test

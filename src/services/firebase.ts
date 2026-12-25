@@ -1,15 +1,16 @@
 import { initializeApp } from 'firebase/app'
 import { getFirestore } from 'firebase/firestore'
 
+/* Values come from .env.local, see .env.example */
 const app = initializeApp({
-  apiKey: 'AIzaSyAIgROlJjoZbWR2SSQd1SfWYC1U6992N40',
-  authDomain: 'vue-test-9ae94.firebaseapp.com',
-  databaseURL: 'https://vue-test-9ae94.firebaseio.com',
-  projectId: 'vue-test-9ae94',
-  storageBucket: 'vue-test-9ae94.appspot.com',
-  messagingSenderId: '292253619688',
-  appId: '1:292253619688:web:c4f8beaa3ce3270cbac05d',
-  measurementId: 'G-MWYGDC02TL',
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  databaseURL: import.meta.env.VITE_FIREBASE_DATABASE_URL,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 })
 
 export const db = getFirestore(app)

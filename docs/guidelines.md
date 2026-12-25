@@ -61,6 +61,14 @@ Every agent must follow this file when generating or modifying code or documenta
 - Type assertions on Firestore data belong only in `src/services/`.
 - Stay on TypeScript 6.0 until `typescript-eslint` supports 7.
 
+## Configuration and secrets
+
+- Never write keys or project identifiers in code. Read them from `import.meta.env.VITE_*`.
+- Real values go in `.env.local`, which Git ignores. Add each new variable, without a value,
+  to `.env.example` and type it in `env.d.ts`.
+- Every `VITE_*` value ends up in the public JavaScript bundle. Never put a real secret,
+  such as a service account key, in one. Data is protected by Firebase security rules.
+
 ## Data
 
 - Firestore path: `courses/{courseId}/chapters/{chapterId}/questions/{questionId}`.
