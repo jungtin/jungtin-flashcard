@@ -1,34 +1,39 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { locales } from '@/i18n'
+import type { Locale } from '@/i18n'
 
-const isOpen = ref(false)
+const { t, locale } = useI18n()
+
+/* Clicking the active item sends an empty value, which must not clear the language */
+function setLocale(value: unknown) {
+  if (value) locale.value = value as Locale
+}
 </script>
 
 <template>
-  <nav class="navbar navbar-expand-lg bg-transparent mx-auto px-3">
-    <router-link class="navbar-brand" to="/">Home</router-link>
-    <button
-      class="navbar-toggler"
-      type="button"
-      aria-label="Toggle navigation"
-      :aria-expanded="isOpen"
-      @click="isOpen = !isOpen"
-    >
-      <span class="navbar-toggler-icon"></span>
-    </button>
-
-    <div :class="['collapse', 'navbar-collapse', { show: isOpen }]">
-      <ul class="navbar-nav me-auto">
-        <li class="nav-item">
-          <router-link class="nav-link" active-class="active" :to="{ name: 'courses' }">Courses</router-link>
-        </li>
-      </ul>
-    </div>
-  </nav>
+  <header class="border-b">
+    <nav class="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4">
+      <router-link class="font-semibold text-primary" to="/">{{ t('nav.home') }}</router-link>
+      <router-link
+        class="text-sm text-muted-foreground hover:text-foreground"
+        active-class="font-medium text-foreground"
+        :to="{ name: 'courses' }"
+      >
+        {{ t('nav.courses') }}
+      </router-link>
+      <ToggleGroup
+        class="ml-auto"
+        type="single"
+        variant="outline"
+        size="sm"
+        :aria-label="t('nav.language')"
+        :model-value="locale"
+        @update:model-value="setLocale"
+      >
+        <ToggleGroupItem v-for="item in locales" :key="item" :value="item">{{ item.toUpperCase() }}</ToggleGroupItem>
+      </ToggleGroup>
+    </nav>
+  </header>
 </template>
-
-<style scoped>
-.navbar {
-  max-width: 1200px;
-}
-</style>
