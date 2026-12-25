@@ -1,30 +1,43 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, useTemplateRef } from 'vue'
+import { onMounted, onBeforeUnmount, useTemplateRef } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Plus } from '@lucide/vue'
+import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import ModalCourse from '@/components/course/ModalCourse.vue'
 import UICourseItem from '@/components/course/UICourseItem.vue'
+import { Button } from '@/components/ui/button'
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { useCourseStore } from '@/stores/courses'
 import type { Course } from '@/types'
 
+const { t } = useI18n()
 const courseStore = useCourseStore()
 const modal = useTemplateRef<InstanceType<typeof ModalCourse>>('courseModal')
+const confirmDialog = useTemplateRef<InstanceType<typeof ConfirmDialog>>('confirm')
 
 onMounted(courseStore.subscribe)
-onUnmounted(courseStore.unsubscribe)
+onBeforeUnmount(courseStore.unsubscribe)
 
 function confirmRemove(course: Course) {
-  if (confirm(`Do you really want to remove the [${course.name}] course?`)) {
-    courseStore.remove(course.id)
-  }
+  confirmDialog.value?.open(t('course.removeTitle', { name: course.name }), t('course.removeHint'), () =>
+    courseStore.remove(course.id),
+  )
 }
 </script>
 
 <template>
-  <div class="container">
-    <div class="row">
-      <div class="col-12 my-3 border-bottom d-flex justify-content-between py-3">
-        <h1>Courses</h1>
-        <button class="btn btn-success btn-sm" @click="modal?.open()">Create new Course</button>
-      </div>
+  <main class="mx-auto max-w-6xl px-4 py-8">
+    <div class="mb-6 flex items-center justify-between">
+      <h1 class="text-2xl font-semibold">{{ t('course.title') }}</h1>
+      <Button @click="modal?.open()"><Plus /> {{ t('course.new') }}</Button>
+    </div>
+    <Empty v-if="courseStore.loaded && !courseStore.courses.length" class="border">
+      <EmptyHeader>
+        <EmptyTitle>{{ t('course.empty') }}</EmptyTitle>
+        <EmptyDescription>{{ t('course.emptyHint') }}</EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+    <div v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <UICourseItem
         v-for="course in courseStore.courses"
         :key="course.id"
@@ -33,6 +46,7 @@ function confirmRemove(course: Course) {
         @remove="confirmRemove(course)"
       />
     </div>
-  </div>
+  </main>
   <ModalCourse ref="courseModal" />
+  <ConfirmDialog ref="confirm" />
 </template>

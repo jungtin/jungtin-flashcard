@@ -8,13 +8,17 @@ import type { Unsubscribe } from 'firebase/firestore'
 export const useCourseStore = defineStore('courses', () => {
   const toast = useToastStore()
   const courses = shallowRef<Course[]>([])
+  const loaded = ref(false)
   const currentCourse = ref<Course | null>(null)
   let stopList: Unsubscribe | null = null
   let stopCurrent: Unsubscribe | null = null
 
   function subscribe() {
     unsubscribe()
-    stopList = repository.watchCourses((data) => (courses.value = data), console.error)
+    stopList = repository.watchCourses((data) => {
+        courses.value = data
+        loaded.value = true
+      }, console.error)
   }
 
   function unsubscribe() {
@@ -37,5 +41,5 @@ export const useCourseStore = defineStore('courses', () => {
   const update = (id: string, data: CourseData) => toast.run('update', 'course', () => repository.updateCourse(id, data))
   const remove = (id: string) => toast.run('delete', 'course', () => repository.deleteCourse(id))
 
-  return { courses, currentCourse, subscribe, unsubscribe, open, close, create, update, remove }
+  return { courses, loaded, currentCourse, subscribe, unsubscribe, open, close, create, update, remove }
 })
