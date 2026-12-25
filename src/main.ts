@@ -7,6 +7,7 @@ import router from '@/router'
 import 'bootstrap/dist/css/bootstrap.min.css'
 import '@fontsource-variable/geist'
 import 'nprogress/nprogress.css'
+import 'vue-sonner/style.css'
 import '@/style.css'
 
 createApp(App).use(createPinia()).use(i18n).use(router).mount('#app')

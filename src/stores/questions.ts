@@ -40,7 +40,7 @@ export const useQuestionStore = defineStore('questions', () => {
 
   const create = (data: QuestionData) => toast.run('create', 'question', () => repository.createQuestion(...requirePath(), data))
   const createMany = (list: QuestionData[]) =>
-    toast.run('create', 'question bulk', () => repository.createQuestions(...requirePath(), list))
+    toast.run('create', 'questions', () => repository.createQuestions(...requirePath(), list))
   const update = (id: string, data: Partial<QuestionData>) =>
     toast.run('update', 'question', () => repository.updateQuestion(...requirePath(), id, data))
   const remove = (id: string) => toast.run('delete', 'question', () => repository.deleteQuestion(...requirePath(), id))
