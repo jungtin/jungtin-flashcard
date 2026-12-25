@@ -8,6 +8,7 @@ Every agent must follow this file when generating or modifying code or documenta
 - Documentation read by agents lives in `docs/`. `AGENTS.md` and `CLAUDE.md` in the root
   only point there, because agents look for them in the root. Do not add content to them.
 - [migration.md](migration.md) explains the current architecture and how it replaced the old one.
+- [design-system.md](design-system.md) covers colours, buttons and fonts. Read it before changing the UI.
 
 ## Naming
 
@@ -17,7 +18,7 @@ Every agent must follow this file when generating or modifying code or documenta
 | TypeScript files       | kebab-case            | `course-repository.ts`, `use-practice.ts` |
 | Documents in `docs/`   | kebab-case            | `guidelines.md`                           |
 | Folders                | kebab-case, lowercase | `components/course/`                      |
-| Variables, functions   | camelCase             | `useBootstrapModal`                       |
+| Variables, functions   | camelCase             | `accentFor`                       |
 | Composables, stores    | prefixed with `use`   | `usePractice`, `useCourseStore`           |
 
 - Never use camelCase in a file name.
@@ -26,8 +27,9 @@ Every agent must follow this file when generating or modifying code or documenta
 
 ## Stack
 
-- TypeScript 6 in strict mode, Vue 3, Vite, Vue Router, Pinia, Firebase (modular API), Bootstrap 5.
-- No jQuery.
+- TypeScript 6 in strict mode, Vue 3, Vite, Vue Router, Pinia, Firebase (modular API),
+  Tailwind CSS 4, shadcn-vue, vue-i18n.
+- No jQuery or Bootstrap.
 
 ## Structure
 
@@ -37,6 +39,7 @@ Every agent must follow this file when generating or modifying code or documenta
 | `src/stores/`      | Shared state and actions (Pinia)             |
 | `src/services/`    | The only place allowed to call Firebase      |
 | `src/composables/` | Reusable Vue logic                           |
+| `src/locales/`     | UI texts, one file per language              |
 | `src/utils/`       | Plain JavaScript, no Vue or Firebase imports |
 
 ## Code
@@ -48,9 +51,16 @@ Every agent must follow this file when generating or modifying code or documenta
 - Do not copy write results into state by hand. The listener updates it.
 - Use `writeBatch` for writes that depend on each other, such as chapter order.
 - Run writes through `useToastStore().run` so the user learns whether they succeeded.
+- Unsubscribe in `onBeforeUnmount`, not `onUnmounted`, which runs after the next component has
+  already subscribed.
 - Forms inside modals use `useVuelidate` with `$stopPropagation: true`, otherwise the parent
   form validates the modal too.
 - Import with the `@/` alias.
+
+## Languages
+
+- The UI is in English and Vietnamese. Never write visible text in a component: use `t('...')`.
+- Add each text to both `src/locales/en.ts` and `src/locales/vi.ts`. A missing key is a type error.
 
 ## TypeScript
 
