@@ -1,0 +1,50 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import NProgress from 'nprogress'
+
+import ViewCourse from '@/components/course/ViewCourse.vue'
+import ViewCourseDetail from '@/components/course/ViewCourseDetail.vue'
+import ViewQuestion from '@/components/question/ViewQuestion.vue'
+import CmpQuestionListing from '@/components/question/CmpQuestionListing.vue'
+import CmpQuestionModification from '@/components/question/CmpQuestionModification.vue'
+import CmpQuestionAddBulk from '@/components/question/CmpQuestionAddBulk.vue'
+import CmpQuestionPractice from '@/components/question/CmpQuestionPractice.vue'
+
+const routes = [
+  { name: 'home', path: '/', redirect: { name: 'courses' } },
+  { name: 'courses', path: '/courses', component: ViewCourse },
+  {
+    name: 'course-detail',
+    path: '/courses/:courseId',
+    component: ViewCourseDetail,
+    props: true,
+    children: [
+      {
+        name: 'chapter-detail',
+        path: 'chapters/:chapterId',
+        component: ViewQuestion,
+        props: true,
+        redirect: { name: 'question-listing' },
+        children: [
+          { name: 'question-listing', path: 'listing', component: CmpQuestionListing },
+          { name: 'question-modification', path: 'modification', component: CmpQuestionModification },
+          { name: 'question-add-bulk', path: 'add-bulk', component: CmpQuestionAddBulk },
+          { name: 'question-practice', path: 'practice', component: CmpQuestionPractice },
+        ],
+      },
+    ],
+  },
+]
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes,
+})
+
+router.beforeEach(() => {
+  NProgress.start()
+})
+router.afterEach(() => {
+  NProgress.done()
+})
+
+export default router

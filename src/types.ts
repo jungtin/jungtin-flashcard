@@ -1,0 +1,33 @@
+/* The shapes of the documents stored in Firestore */
+export interface Course {
+  id: string
+  name: string
+  description: string
+}
+
+export interface Chapter {
+  id: string
+  name: string
+  prevRefId: string | null
+  nextRefId: string | null
+}
+
+export interface Question {
+  id: string
+  original: string
+  learning: string
+}
+
+/* The id is the document's name, so it is not part of the data we write */
+export type CourseData = Omit<Course, 'id'>
+export type ChapterData = Omit<Chapter, 'id'>
+export type QuestionData = Omit<Question, 'id'>
+
+export type ChapterLinks = Pick<Chapter, 'prevRefId' | 'nextRefId'>
+export type ChapterPatches = Record<string, Partial<ChapterLinks>>
+
+export interface ChapterChanges {
+  create?: Chapter
+  patches?: ChapterPatches
+  removeId?: string
+}

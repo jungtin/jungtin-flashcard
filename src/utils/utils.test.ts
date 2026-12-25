@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest'
+import { appendChapter, moveChapter, removeChapter, sortChapters } from '@/utils/chapter-order'
+import { parseBulk, pickNext } from '@/utils/questions'
+import type { Chapter, ChapterPatches } from '@/types'
+
+const list: Chapter[] = [
+  { id: 'c', name: 'C', prevRefId: 'b', nextRefId: null },
+  { id: 'a', name: 'A', prevRefId: null, nextRefId: 'b' },
+  { id: 'b', name: 'B', prevRefId: 'a', nextRefId: 'c' },
+]
+const ids = (chapters: Chapter[]) => chapters.map((chapter) => chapter.id)
+const apply = (chapters: Chapter[], patches: ChapterPatches) =>
+  chapters.map((chapter) => ({ ...chapter, ...patches[chapter.id] }))
+
+describe('chapter order', () => {
+  it('follows the links', () => expect(ids(sortChapters(list))).toEqual(['a', 'b', 'c']))
+
+  it('keeps chapters whose links are broken', () => {
+    const broken: Chapter[] = [{ id: 'x', name: 'X', prevRefId: 'gone', nextRefId: null }, ...list]
+    expect(ids(sortChapters(broken))).toEqual(['a', 'b', 'c', 'x'])
+  })
+
+  it('moves a chapter up and down', () => {
+    expect(ids(sortChapters(apply(list, moveChapter(list, 'c', -1))))).toEqual(['a', 'c', 'b'])
+    expect(ids(sortChapters(apply(list, moveChapter(list, 'a', 1))))).toEqual(['b', 'a', 'c'])
+  })
+
+  it('does nothing past either end', () => {
+    expect(moveChapter(list, 'a', -1)).toEqual({})
+    expect(moveChapter(list, 'c', 1)).toEqual({})
+  })
+
+  it('relinks neighbours on removal', () => {
+    expect(removeChapter(list, 'b')).toEqual({
+      a: { prevRefId: null, nextRefId: 'c' },
+      c: { prevRefId: 'a', nextRefId: null },
+    })
+  })
+
+  it('appends after the last chapter', () => {
+    expect(appendChapter(list, { id: 'd', name: 'D' })).toEqual({
+      create: { id: 'd', name: 'D', prevRefId: 'c', nextRefId: null },
+      patches: { c: { nextRefId: 'd' } },
+    })
+  })
+})
+
+describe('questions', () => {
+  it('parses spreadsheet rows and skips incomplete ones', () => {
+    expect(parseBulk('neko\tcat\r\nbad\n\ninu\tdog')).toEqual([
+      { original: 'neko', learning: 'cat' },
+      { original: 'inu', learning: 'dog' },
+    ])
+  })
+
+  it('does not loop forever with one or zero questions', () => {
+    expect(pickNext([{ id: 1 }], 1)).toEqual({ id: 1 })
+    expect(pickNext<{ id: number }>([], 1)).toBeNull()
+  })
+})

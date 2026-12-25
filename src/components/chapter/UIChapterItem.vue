@@ -1,59 +1,32 @@
-<template>
-<router-link :to="{name: 'chapter-detail', params: { chapterId: chapter.id }}"
-    v-slot="{ isActive, navigate }" custom>
+<script setup lang="ts">
+import IconArrowUp from '@/components/ui/IconArrowUp.vue'
+import IconArrowDown from '@/components/ui/IconArrowDown.vue'
 
-    <div :class="['chapter-info', {active: isActive}]" @click="navigate">
-        <div>
-            <h2 class="lead chapter-lead">{{ chapter.name }}</h2>
-            <button class="btn btn-warning mr-2 btn-sm" @click="openUpdateChapterModal(chapter)">Update</button>
-            <button class="btn btn-outline-danger btn-sm" @click="handleDeleteChapter(chapter)">Remove</button>
-        </div>
-        <div class="chapter-order-container">
-            <IconArrowUp
-                @click.stop="handleUpdateOrder(chapter, UPDATE_ORDER_STATE.INCREMENT)" 
-                class="chapter-order-icon" />
-            <IconArrowDown 
-                @click.stop="handleUpdateOrder(chapter, UPDATE_ORDER_STATE.DECREMENT)" 
-                class="chapter-order-icon" />
-        </div>
-    </div>
-</router-link>
-</template>
+import type { Chapter } from '@/types'
 
-<script>
-import IconArrowUp from '@/components/ui/IconArrowUp.vue';
-import IconArrowDown from '@/components/ui/IconArrowDown.vue';
-
-import * as chapterService from "@/composables/chapter/chapter-service"
-export default {
-    components: {
-        IconArrowUp,
-        IconArrowDown,
-    },
-    props: {
-        chapter: {
-            type: Object,
-            required: true
-        }
-    },
-    setup() {
-        const openUpdateChapterModal = chapterService.openUpdateChapterModal;
-        const handleDeleteChapter = chapterService.handleDeleteChapter;
-        const UPDATE_ORDER_STATE = chapterService.UPDATE_ORDER_STATE;
-        const handleUpdateOrder = chapterService.handleUpdateOrder;
-
-
-        return {
-            UPDATE_ORDER_STATE,
-
-            /* Methods */
-            openUpdateChapterModal,
-            handleDeleteChapter,
-            handleUpdateOrder,
-        }
-    }
-}
+defineProps<{ chapter: Chapter }>()
+defineEmits<{ edit: []; remove: []; move: [offset: -1 | 1] }>()
 </script>
+
+<template>
+  <router-link
+    v-slot="{ isActive, navigate }"
+    :to="{ name: 'chapter-detail', params: { chapterId: chapter.id } }"
+    custom
+  >
+    <div :class="['chapter-info', { active: isActive }]" @click="navigate">
+      <div>
+        <h2 class="lead chapter-lead">{{ chapter.name }}</h2>
+        <button class="btn btn-warning me-2 btn-sm" @click.stop="$emit('edit')">Update</button>
+        <button class="btn btn-outline-danger btn-sm" @click.stop="$emit('remove')">Remove</button>
+      </div>
+      <div class="chapter-order-container">
+        <IconArrowUp class="chapter-order-icon" @click.stop="$emit('move', -1)" />
+        <IconArrowDown class="chapter-order-icon" @click.stop="$emit('move', 1)" />
+      </div>
+    </div>
+  </router-link>
+</template>
 
 <style scoped>
 .chapter-info {

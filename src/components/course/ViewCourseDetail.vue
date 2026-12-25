@@ -1,27 +1,36 @@
-<template>
-<div class="container">
-    <div class="row mt-3">
-        <CmpChapterList />
-        <!-- <ViewQuestion/> -->
-        <div class="col-12 col-md-8 bg-dark">
-            <router-view />
-        </div>
-    </div>
-</div>
-</template>
+<script setup lang="ts">
+import { onUnmounted, watch } from 'vue'
+import CmpChapterList from '@/components/chapter/CmpChapterList.vue'
+import { useChapterStore } from '@/stores/chapters'
+import { useCourseStore } from '@/stores/courses'
 
-<script>
-import CmpChapterList from '@/components/chapter/CmpChapterList.vue';
-// import ViewQuestion from '@/components/question/ViewQuestion.vue';
+const props = defineProps<{ courseId: string }>()
 
-export default {
-    components: {
-        CmpChapterList,
-        // ViewQuestion,
-    },
-}
+const courseStore = useCourseStore()
+const chapterStore = useChapterStore()
+
+watch(
+  () => props.courseId,
+  (courseId) => {
+    courseStore.open(courseId)
+    chapterStore.subscribe(courseId)
+  },
+  { immediate: true },
+)
+
+onUnmounted(() => {
+  courseStore.close()
+  chapterStore.unsubscribe()
+})
 </script>
 
-<style scoped>
-
-</style>
+<template>
+  <div class="container">
+    <div class="row mt-3">
+      <CmpChapterList />
+      <div class="col-12 col-md-8 bg-dark">
+        <router-view />
+      </div>
+    </div>
+  </div>
+</template>

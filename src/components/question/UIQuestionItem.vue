@@ -1,63 +1,28 @@
-<template>
-<tr>
-    <td><input type="text" class="form-control" v-model.lazy="original"></td>
-    <td><input type="text" class="form-control" v-model.lazy="learning"></td>
-    <td>
-        <button class="btn btn-sm btn-danger" @click="handleDeleteQuestion(question)">
-            <IconCross/>
-        </button>
-    </td>
-</tr>
-</template>
+<script setup lang="ts">
+import IconCross from '@/components/ui/IconCross.vue'
 
-<script>
-import IconCross from '@/components/ui/IconCross.vue';
-import { computed, reactive, ref, toRef, toRefs } from 'vue'
-import * as questionService from "@/composables/question/question-service"
+import type { Question, QuestionData } from '@/types'
 
-export default {
-    components: {
-        IconCross
-    },
-    props: {
-        question: {
-            type: Object,
-            required: true,
-        }
-    },
-    setup(props) {
-        const original = computed({
-            get: () => props.question.original,
-            set: newValue => {
-                questionService.handleUpdateQuestion({
-                    id: props.question.id, // nhớ truyền thằng này vào ! không là ngủm đấy
-                    original: newValue
-                })
-            }
-        })
+defineProps<{ question: Question }>()
+const emit = defineEmits<{ update: [changes: Partial<QuestionData>]; remove: [] }>()
 
-        const learning = computed({
-            get: () => props.question.learning,
-            set: newValue => {
-                questionService.handleUpdateQuestion({
-                    id: props.question.id,
-                    learning: newValue
-                })
-            }
-        })
-
-
-        const handleDeleteQuestion = questionService.handleDeleteQuestion;
-
-        return {
-            original,
-            learning,
-
-            handleDeleteQuestion,
-        }
-    }
+function change(field: keyof QuestionData, event: Event) {
+  emit('update', { [field]: (event.target as HTMLInputElement).value })
 }
 </script>
 
-<style scoped>
-</style>
+<template>
+  <tr>
+    <td>
+      <input type="text" class="form-control" :value="question.original" @change="change('original', $event)">
+    </td>
+    <td>
+      <input type="text" class="form-control" :value="question.learning" @change="change('learning', $event)">
+    </td>
+    <td>
+      <button class="btn btn-sm btn-danger" aria-label="Remove question" @click="$emit('remove')">
+        <IconCross />
+      </button>
+    </td>
+  </tr>
+</template>

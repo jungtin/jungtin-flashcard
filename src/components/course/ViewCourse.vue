@@ -1,59 +1,38 @@
+<script setup lang="ts">
+import { onMounted, onUnmounted, useTemplateRef } from 'vue'
+import ModalCourse from '@/components/course/ModalCourse.vue'
+import UICourseItem from '@/components/course/UICourseItem.vue'
+import { useCourseStore } from '@/stores/courses'
+import type { Course } from '@/types'
+
+const courseStore = useCourseStore()
+const modal = useTemplateRef<InstanceType<typeof ModalCourse>>('courseModal')
+
+onMounted(courseStore.subscribe)
+onUnmounted(courseStore.unsubscribe)
+
+function confirmRemove(course: Course) {
+  if (confirm(`Do you really want to remove the [${course.name}] course?`)) {
+    courseStore.remove(course.id)
+  }
+}
+</script>
+
 <template>
   <div class="container">
     <div class="row">
       <div class="col-12 my-3 border-bottom d-flex justify-content-between py-3">
         <h1>Courses</h1>
-        <button 
-          class="btn btn-success btn-sm"
-          @click="openModal({ state: MODAL_STATE.CREATE })">Create new Course</button>
+        <button class="btn btn-success btn-sm" @click="modal?.open()">Create new Course</button>
       </div>
-      <UICourseItem v-for="course in courses" 
-        :course="course" 
-        :key="course.id"/>
+      <UICourseItem
+        v-for="course in courseStore.courses"
+        :key="course.id"
+        :course="course"
+        @edit="modal?.open(course)"
+        @remove="confirmRemove(course)"
+      />
     </div>
   </div>
-  <ModalCourse/>
+  <ModalCourse ref="courseModal" />
 </template>
-
-<script>
-import ModalCourse from '@/components/course/ModalCourse.vue';
-import UICourseItem from '@/components/course/UICourseItem.vue';
-
-import { computed, reactive, ref, toRef, toRefs } from 'vue';
-import $ from "jquery"
-import axios from "axios"
-
-// import { MODAL_STATE, useCourse, useCourseModal } from "@/composables/course"
-import * as courseService from "@/composables/course/course-service"
-
-
-export default {
-  components: {
-    ModalCourse,
-    UICourseItem,
-  },
-  setup() {
-    
-    const {
-      courses,
-    } = courseService.useCourseState();
-
-    const MODAL_STATE = courseService.MODAL_STATE;
-
-    const openModal = courseService.openModal;
-    
-    return {
-      /* Course */
-      courses,
-
-      /* Modal */
-      MODAL_STATE,
-      openModal
-    }
-  },
-}
-</script>
-
-<style>
-
-</style>
