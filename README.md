@@ -24,6 +24,7 @@ Requires Node 24.
 
 ```bash
 npm install
+cp .env.example .env.local   # then fill in your Firebase values
 npm run dev     # local server, connected to the real database
 npm run type-check
 npm test
@@ -36,16 +37,19 @@ See [docs/guidelines.md](docs/guidelines.md) for conventions and [docs/migration
 ## Screenshots
 
 Courses
+
 <p align="center">
   <img src="https://github.com/jungtin/jungtin-flashcard/blob/master/readme/1.jpeg">
 </p>
 
 Chapters
+
 <p align="center">
   <img src="https://github.com/jungtin/jungtin-flashcard/blob/master/readme/2.jpeg">
 </p>
 
 Questions
+
 <p align="center">
   <img src="https://github.com/jungtin/jungtin-flashcard/blob/master/readme/3.jpeg">
 </p>

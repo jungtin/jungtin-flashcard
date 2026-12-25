@@ -11,14 +11,14 @@ Every agent must follow this file when generating or modifying code or documenta
 
 ## Naming
 
-| Kind | Style | Example |
-|---|---|---|
-| Component files `.vue` | PascalCase | `ViewCourse.vue` |
-| TypeScript files | kebab-case | `course-repository.ts`, `use-practice.ts` |
-| Documents in `docs/` | kebab-case | `guidelines.md` |
-| Folders | kebab-case, lowercase | `components/course/` |
-| Variables, functions | camelCase | `useBootstrapModal` |
-| Composables, stores | prefixed with `use` | `usePractice`, `useCourseStore` |
+| Kind                   | Style                 | Example                                   |
+| ---------------------- | --------------------- | ----------------------------------------- |
+| Component files `.vue` | PascalCase            | `ViewCourse.vue`                          |
+| TypeScript files       | kebab-case            | `course-repository.ts`, `use-practice.ts` |
+| Documents in `docs/`   | kebab-case            | `guidelines.md`                           |
+| Folders                | kebab-case, lowercase | `components/course/`                      |
+| Variables, functions   | camelCase             | `useBootstrapModal`                       |
+| Composables, stores    | prefixed with `use`   | `usePractice`, `useCourseStore`           |
 
 - Never use camelCase in a file name.
 - Rename tracked files with `git mv`. macOS ignores letter case by default, so a case-only
@@ -31,13 +31,13 @@ Every agent must follow this file when generating or modifying code or documenta
 
 ## Structure
 
-| Folder | Contents |
-|---|---|
-| `src/components/` | Components, grouped by feature |
-| `src/stores/` | Shared state and actions (Pinia) |
-| `src/services/` | The only place allowed to call Firebase |
-| `src/composables/` | Reusable Vue logic |
-| `src/utils/` | Plain JavaScript, no Vue or Firebase imports |
+| Folder             | Contents                                     |
+| ------------------ | -------------------------------------------- |
+| `src/components/`  | Components, grouped by feature               |
+| `src/stores/`      | Shared state and actions (Pinia)             |
+| `src/services/`    | The only place allowed to call Firebase      |
+| `src/composables/` | Reusable Vue logic                           |
+| `src/utils/`       | Plain JavaScript, no Vue or Firebase imports |
 
 ## Code
 
@@ -60,6 +60,14 @@ Every agent must follow this file when generating or modifying code or documenta
 - No `any` and no `@ts-ignore`.
 - Type assertions on Firestore data belong only in `src/services/`.
 - Stay on TypeScript 6.0 until `typescript-eslint` supports 7.
+
+## Configuration and secrets
+
+- Never write keys or project identifiers in code. Read them from `import.meta.env.VITE_*`.
+- Real values go in `.env.local`, which Git ignores. Add each new variable, without a value,
+  to `.env.example` and type it in `env.d.ts`.
+- Every `VITE_*` value ends up in the public JavaScript bundle. Never put a real secret,
+  such as a service account key, in one. Data is protected by Firebase security rules.
 
 ## Data
 
