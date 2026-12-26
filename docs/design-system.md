@@ -17,6 +17,9 @@ The article gives no hex values, so these are our own reading of them.
 | `persimmon`  | `#f0562b` | Progress                                       |
 | `wasabi`     | `#d3e04a` | Course covers only                             |
 
+The correct streak has two tokens of its own, used only for its flame and sparks: `flame`
+(`persimmon`) and `flame-core` (`#ffd45c`, a warm yellow). They are decoration, never a status.
+
 - Each word form has its own colour, set in `UIWordFormBadge.vue` from Tailwind's light shades. These
   are the only colours outside the five above. Keep red and green out of them.
 - Correct is green (`success`), wrong is red (`destructive`). Always add an icon or text too,

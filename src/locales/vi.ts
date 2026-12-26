@@ -46,6 +46,7 @@ const vi: typeof en = {
     settings: 'Cài đặt luyện tập', matchCount: 'Số lần đúng cần cho mỗi từ', secondsPerWord: 'Số giây cho mỗi từ',
     range: 'Nhập số nguyên từ {min} đến {max}', start: 'Bắt đầu luyện tập', again: 'Luyện lại',
     totalTime: 'Tổng thời gian', timeLeft: 'Số giây còn lại', timeUp: 'Hết giờ',
+    streak: 'Số câu đúng liên tiếp',
   },
   history: {
     title: 'Lịch sử luyện tập', nav: 'Lịch sử', empty: 'Chưa có lần luyện tập nào', emptyHint: 'Hoàn thành một lần luyện tập, kết quả sẽ hiện ở đây.',

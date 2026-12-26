@@ -13,6 +13,8 @@
     --color-plum-noir: var(--plum-noir);
     --color-wasabi: var(--wasabi);
     --color-persimmon: var(--persimmon);
+    --color-flame: var(--flame);
+    --color-flame-core: var(--flame-core);
     --color-success: var(--success);
     --color-success-foreground: var(--success-foreground);
     --font-sans: 'Geist Variable', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', Meiryo, sans-serif;
@@ -64,6 +66,10 @@
     --plum-noir: #4a1942;
     --wasabi: #d3e04a;
     --persimmon: #f0562b;
+
+    /* The correct streak */
+    --flame: var(--persimmon);
+    --flame-core: #ffd45c;
 
     /* Correct answers. Wrong answers use --destructive. */
     --success: var(--jade);

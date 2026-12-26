@@ -125,4 +125,64 @@ describe('usePractice', () => {
     begin().stop()
     expect(vi.getTimerCount()).toBe(0)
   })
+
+  describe('streak', () => {
+    function beginLong() {
+      const practice = usePractice()
+      practice.start([cat], { ...settings, matchCount: 20 })
+      return practice
+    }
+    function answer(practice: ReturnType<typeof usePractice>, typed: string) {
+      practice.answer.value = typed
+      practice.submit()
+    }
+    function answerAndGo(practice: ReturnType<typeof usePractice>, typed: string) {
+      answer(practice, typed)
+      practice.submit()
+    }
+
+    it('counts correct answers in a row, once per card', () => {
+      const practice = beginLong()
+      answerAndGo(practice, 'mèo')
+      answer(practice, 'mèo')
+      practice.skip()
+      expect(practice.streak.value).toBe(2)
+    })
+
+    it('is reset by a wrong answer', () => {
+      const practice = beginLong()
+      answerAndGo(practice, 'mèo')
+      answer(practice, 'wrong')
+      expect(practice.streak.value).toBe(0)
+    })
+
+    it('is reset by a skip', () => {
+      const practice = beginLong()
+      answerAndGo(practice, 'mèo')
+      practice.skip()
+      expect(practice.streak.value).toBe(0)
+    })
+
+    it('is reset by a timeout', () => {
+      const practice = beginLong()
+      answerAndGo(practice, 'mèo')
+      vi.advanceTimersByTime(5000)
+      expect(practice.streak.value).toBe(0)
+    })
+
+    it('counts a correct answer graded by the timeout', () => {
+      const practice = beginLong()
+      answerAndGo(practice, 'mèo')
+      practice.answer.value = 'mèo'
+      vi.advanceTimersByTime(5000)
+      expect(practice.streak.value).toBe(2)
+    })
+
+    it('is reset by a new practice', () => {
+      const practice = beginLong()
+      answer(practice, 'mèo')
+      practice.start([cat], settings)
+      expect(practice.streak.value).toBe(0)
+    })
+  })
 })

@@ -20,6 +20,8 @@ export function usePractice({ readAnswer }: { readAnswer?: () => string } = {}) 
   const answer = ref('')
   const isCorrect = ref<boolean | null>(null)
   const timedOut = ref(false)
+  /* Correct answers in a row */
+  const streak = ref(0)
   const startedAt = ref(0)
   const now = ref(0)
   /* When the word times out or, after a timeout, when the next word appears */
@@ -75,6 +77,7 @@ export function usePractice({ readAnswer }: { readAnswer?: () => string } = {}) 
     frozenMs.value = Math.max(0, (deadline.value ?? now.value) - now.value)
     deadline.value = null
     isCorrect.value = correct
+    streak.value = correct ? streak.value + 1 : 0
     words.value = words.value.map((word) =>
       word.questionId === currentId.value ? gradeWord(word, typed, correct) : word,
     )
@@ -115,6 +118,7 @@ export function usePractice({ readAnswer }: { readAnswer?: () => string } = {}) 
     settings.value = { ...chosen }
     result.value = null
     currentId.value = null
+    streak.value = 0
     startedAt.value = Date.now()
     ticker = setInterval(tick, TICK_MS)
     next()
@@ -146,6 +150,7 @@ export function usePractice({ readAnswer }: { readAnswer?: () => string } = {}) 
     skip,
     start,
     stop,
+    streak,
     submit,
     timedOut,
   }

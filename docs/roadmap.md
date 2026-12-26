@@ -12,7 +12,7 @@ holds everything a new session needs to know. Read [guidelines.md](guidelines.md
 | 3  | [Word form](#pr-3-word-form)                 | -          | 1    | Done    |
 | 4  | [Practice records](#pr-4-practice-records)   | 2, 3       | 3    | Done    |
 | 5  | [Incorrect words](#pr-5-incorrect-words)     | 4          | 4    | Planned |
-| 6  | [Correct streak](#pr-6-correct-streak)       | 2          | 3    | Planned |
+| 6  | [Correct streak](#pr-6-correct-streak)       | 2          | 3    | Done    |
 
 PRs in the same wave can run in parallel. Start a wave only after the previous one is merged.
 The numbers are not ticket numbers: ask the owner for the `FLASH-xx` of each pull request.
