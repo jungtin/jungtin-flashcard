@@ -17,7 +17,7 @@ function setLocale(value: unknown) {
 
 <template>
   <header class="border-b">
-    <nav class="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4">
+    <nav class="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 whitespace-nowrap sm:gap-6">
       <router-link class="font-semibold text-primary" to="/">{{ t('nav.home') }}</router-link>
       <router-link
         class="text-sm text-muted-foreground hover:text-foreground"

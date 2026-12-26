@@ -6,7 +6,6 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogDescription, DialogHeader, DialogScrollContent, DialogTitle } from '@/components/ui/dialog'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useAuthStore } from '@/stores/auth'
 import { useCourseStore } from '@/stores/courses'
 import { usePracticeRecordStore } from '@/stores/practice-records'
@@ -37,7 +36,7 @@ onBeforeUnmount(() => {
   recordStore.unsubscribe()
 })
 
-const dateFormat = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'medium' }))
+const dateFormat = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle: 'short', timeStyle: 'medium' }))
 const formatTime = (ms: number) => dateFormat.value.format(ms)
 
 function courseName({ courseId }: PracticeRecord) {
@@ -81,7 +80,10 @@ const failedSaves = computed(() => recordStore.saves.filter(({ status }) => stat
         </li>
       </ul>
 
-      <p v-if="recordStore.failed" class="text-destructive">{{ t('history.loadFailed') }}</p>
+      <div v-if="recordStore.failed" class="flex flex-wrap items-center gap-3">
+        <p class="text-destructive">{{ t('history.loadFailed') }}</p>
+        <Button variant="secondary" size="sm" @click="recordStore.subscribe">{{ t('result.retry') }}</Button>
+      </div>
       <p v-else-if="!recordStore.loaded" class="text-muted-foreground">{{ t('history.loading') }}</p>
       <Empty v-else-if="!recordStore.history.length" class="border">
         <EmptyHeader>
@@ -90,33 +92,26 @@ const failedSaves = computed(() => recordStore.saves.filter(({ status }) => stat
         </EmptyHeader>
       </Empty>
       <template v-else>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{{ t('history.course') }}</TableHead>
-              <TableHead>{{ t('history.chapter') }}</TableHead>
-              <TableHead>{{ t('history.started') }}</TableHead>
-              <TableHead>{{ t('history.finished') }}</TableHead>
-              <TableHead class="text-right">{{ t('practice.totalTime') }}</TableHead>
-              <TableHead><span class="sr-only">{{ t('history.details') }}</span></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            <TableRow v-for="{ record, pending } in recordStore.history" :key="record.id">
-              <TableCell class="whitespace-normal wrap-anywhere">{{ courseName(record) }}</TableCell>
-              <TableCell class="whitespace-normal wrap-anywhere">{{ chapterName(record) }}</TableCell>
-              <TableCell class="tabular-nums">{{ formatTime(record.startedAt) }}</TableCell>
-              <TableCell class="tabular-nums">
-                {{ formatTime(record.finishedAt) }}
-                <Badge v-if="pending" variant="secondary">{{ t('history.pending') }}</Badge>
-              </TableCell>
-              <TableCell class="text-right tabular-nums">{{ formatDuration(record.durationMs) }}</TableCell>
-              <TableCell class="text-right">
-                <Button variant="outline" size="sm" @click="openId = record.id">{{ t('history.details') }}</Button>
-              </TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
+        <ul class="divide-y rounded-lg border">
+          <li v-for="{ record, pending } in recordStore.history" :key="record.id" class="flex flex-wrap items-center gap-x-8 gap-y-2 p-4 text-sm">
+            <div class="min-w-0 flex-1 basis-60 wrap-break-word">
+              <p class="font-medium">{{ courseName(record) }}</p>
+              <p class="text-muted-foreground">{{ chapterName(record) }}</p>
+            </div>
+            <dl class="grid grid-cols-[auto_auto] gap-x-3 tabular-nums">
+              <dt class="text-muted-foreground">{{ t('history.started') }}</dt>
+              <dd>{{ formatTime(record.startedAt) }}</dd>
+              <dt class="text-muted-foreground">{{ t('history.finished') }}</dt>
+              <dd>{{ formatTime(record.finishedAt) }}</dd>
+              <dt class="text-muted-foreground">{{ t('practice.totalTime') }}</dt>
+              <dd>{{ formatDuration(record.durationMs) }}</dd>
+            </dl>
+            <div class="ml-auto flex items-center gap-2">
+              <Badge v-if="pending" variant="secondary">{{ t('history.pending') }}</Badge>
+              <Button variant="outline" size="sm" @click="openId = record.id">{{ t('history.details') }}</Button>
+            </div>
+          </li>
+        </ul>
         <div v-if="recordStore.hasMore" class="flex justify-center">
           <Button variant="secondary" @click="recordStore.loadMore">{{ t('history.more') }}</Button>
         </div>
