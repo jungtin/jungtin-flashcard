@@ -10,7 +10,7 @@ export const useAuthStore = defineStore('auth', () => {
   const user = ref<AuthUser | null>(null)
   const ready = ref(false)
 
-  /* Only decides which buttons to show. The real protection is firestore.rules. */
+  /* Only decides which buttons to show. The real protection is the Firestore security rules. */
   const isOwner = computed(() => !!user.value && user.value.id === import.meta.env.VITE_OWNER_UID)
 
   /* Runs for as long as the app is open, so it is never unsubscribed */
