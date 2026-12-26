@@ -2,14 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { streakScale, streakTier } from '@/utils/streak'
 
 describe('streakScale', () => {
-  it('hides the number below 10', () => {
+  it('shows the number from the first correct answer', () => {
     expect(streakScale(0)).toBeNull()
-    expect(streakScale(9)).toBeNull()
-    expect(streakScale(10)).not.toBeNull()
+    expect(streakScale(1)).toBe(0.5)
   })
 
   it('grows with every answer up to 50', () => {
-    for (let streak = 11; streak <= 50; streak++) {
+    for (let streak = 2; streak <= 50; streak++) {
       expect(streakScale(streak)).toBeGreaterThan(streakScale(streak - 1)!)
     }
     expect(streakScale(50)).toBe(1)

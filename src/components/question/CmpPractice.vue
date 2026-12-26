@@ -18,7 +18,7 @@ import { useCaretPosition } from '@/composables/use-caret-position'
 import { usePractice } from '@/composables/use-practice'
 import { DEFAULT_SETTINGS, formatDuration } from '@/utils/practice'
 import { targetsOf } from '@/utils/questions'
-import { STREAK_SHOWN } from '@/utils/streak'
+import { FLAME_FROM } from '@/utils/streak'
 import type { PracticeQuestion, PracticeResult, PracticeSettings } from '@/types'
 
 /* The game itself. It knows nothing about where the questions come from */
@@ -73,7 +73,7 @@ let bursts = 0
 function enter() {
   const answering = isCorrect.value === null
   submit()
-  if (answering && isCorrect.value && streak.value >= STREAK_SHOWN) {
+  if (answering && isCorrect.value) {
     burst.value = { id: ++bursts, streak: streak.value }
   }
 }
@@ -201,7 +201,7 @@ function onKey(event: KeyboardEvent, action: () => void) {
             @keydown.esc.exact="onKey($event, skip)"
           />
           <UIStreakFlame
-            v-if="streak >= STREAK_SHOWN && answerFocused"
+            v-if="streak >= FLAME_FROM && answerFocused"
             class="bottom-[calc(100%-12px)]"
             :style="{ left: `${caretLeft}px` }"
             :flare="burst?.id ?? 0"
