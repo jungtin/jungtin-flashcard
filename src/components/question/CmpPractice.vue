@@ -153,7 +153,7 @@ function onKey(event: KeyboardEvent, action: () => void) {
           </p>
           <p class="text-4xl font-semibold wrap-anywhere sm:text-5xl">{{ card.answers.join(' / ') }}</p>
         </template>
-        <UIWordFormBadge v-if="card && originalShown" :word-form="card.wordForm" />
+        <UIWordFormBadge v-if="card && originalShown" :word-form="card.wordForm" size="lg" />
       </Card>
 
       <template v-if="card">
