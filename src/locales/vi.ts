@@ -47,10 +47,24 @@ const vi: typeof en = {
     range: 'Nhập số nguyên từ {min} đến {max}', start: 'Bắt đầu luyện tập', again: 'Luyện lại',
     totalTime: 'Tổng thời gian', timeLeft: 'Số giây còn lại', timeUp: 'Hết giờ',
   },
+  history: {
+    title: 'Lịch sử luyện tập', nav: 'Lịch sử', empty: 'Chưa có lần luyện tập nào', emptyHint: 'Hoàn thành một lần luyện tập, kết quả sẽ hiện ở đây.',
+    signIn: 'Đăng nhập để lưu lịch sử luyện tập.', loading: 'Đang tải...', loadFailed: 'Không tải được lịch sử.',
+    more: 'Tải thêm', details: 'Chi tiết', course: 'Khóa học', chapter: 'Chương', started: 'Bắt đầu', finished: 'Kết thúc',
+    deletedCourse: 'Khóa học đã xóa', deletedChapter: 'Chương đã xóa', incorrectWords: 'Từ hay sai',
+    pending: 'Đang lưu...', unsaved: 'Chưa lưu được',
+  },
+  result: {
+    word: 'Từ', seen: 'Số lần hỏi', missed: 'Số lần sai', wrongAnswers: 'Câu trả lời sai', noAnswer: '(bỏ trống)',
+    settings: '{count} lần đúng mỗi từ · {seconds} giây mỗi từ', reversed: 'trả lời bằng từ gốc',
+    disclaimer: 'Số liệu được tính trên trình duyệt của bạn, chỉ để tham khảo.',
+    signIn: 'Đăng nhập để lưu các lần luyện tập tiếp theo.', notSaved: 'Lần luyện tập này hoàn thành trước khi bạn đăng nhập nên không được lưu.',
+    saving: 'Đang lưu kết quả...', saved: 'Đã lưu kết quả.', saveFailed: 'Kết quả chưa được lưu.', retry: 'Thử lại',
+  },
   toast: {
-    subject: { course: 'khóa học', chapter: 'chương', question: 'câu hỏi', questions: 'các câu hỏi' },
-    success: { create: 'Đã tạo {subject}', update: 'Đã cập nhật {subject}', delete: 'Đã xóa {subject}' },
-    error: { create: 'Không tạo được {subject}', update: 'Không cập nhật được {subject}', delete: 'Không xóa được {subject}' },
+    subject: { course: 'khóa học', chapter: 'chương', question: 'câu hỏi', questions: 'các câu hỏi', record: 'kết quả luyện tập' },
+    success: { create: 'Đã tạo {subject}', update: 'Đã cập nhật {subject}', delete: 'Đã xóa {subject}', save: 'Đã lưu {subject}' },
+    error: { create: 'Không tạo được {subject}', update: 'Không cập nhật được {subject}', delete: 'Không xóa được {subject}', save: 'Không lưu được {subject}' },
   },
 }
 

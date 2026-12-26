@@ -44,10 +44,24 @@ const en = {
     range: 'Enter a whole number from {min} to {max}', start: 'Start practice', again: 'Practise again',
     totalTime: 'Total time', timeLeft: 'Seconds left', timeUp: 'Time is up',
   },
+  history: {
+    title: 'Practice history', nav: 'History', empty: 'No practices yet', emptyHint: 'Finish a practice and it shows up here.',
+    signIn: 'Sign in to keep a history of your practices.', loading: 'Loading...', loadFailed: 'The history could not be loaded.',
+    more: 'Load more', details: 'Details', course: 'Course', chapter: 'Chapter', started: 'Started', finished: 'Finished',
+    deletedCourse: 'Deleted course', deletedChapter: 'Deleted chapter', incorrectWords: 'Incorrect words',
+    pending: 'Saving...', unsaved: 'Not saved yet',
+  },
+  result: {
+    word: 'Word', seen: 'Asked', missed: 'Missed', wrongAnswers: 'Wrong answers', noAnswer: '(no answer)',
+    settings: '{count} correct per word · {seconds} s per word', reversed: 'answered in original',
+    disclaimer: 'These numbers are calculated in your browser and are for reference only.',
+    signIn: 'Sign in to save your next practices.', notSaved: 'This practice was finished before you signed in, so it is not saved.',
+    saving: 'Saving your result...', saved: 'Result saved.', saveFailed: 'Your result is not saved yet.', retry: 'Try again',
+  },
   toast: {
-    subject: { course: 'Course', chapter: 'Chapter', question: 'Question', questions: 'Questions' },
-    success: { create: '{subject} created', update: '{subject} updated', delete: '{subject} removed' },
-    error: { create: '{subject} could not be created', update: '{subject} could not be updated', delete: '{subject} could not be removed' },
+    subject: { course: 'Course', chapter: 'Chapter', question: 'Question', questions: 'Questions', record: 'Practice result' },
+    success: { create: '{subject} created', update: '{subject} updated', delete: '{subject} removed', save: '{subject} saved' },
+    error: { create: '{subject} could not be created', update: '{subject} could not be updated', delete: '{subject} could not be removed', save: '{subject} could not be saved' },
   },
 }
 

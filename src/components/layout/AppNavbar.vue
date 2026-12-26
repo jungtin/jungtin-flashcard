@@ -3,9 +3,11 @@ import { useI18n } from 'vue-i18n'
 import AuthButton from '@/components/auth/AuthButton.vue'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { locales } from '@/i18n'
+import { useAuthStore } from '@/stores/auth'
 import type { Locale } from '@/i18n'
 
 const { t, locale } = useI18n()
+const authStore = useAuthStore()
 
 /* Clicking the active item sends an empty value, which must not clear the language */
 function setLocale(value: unknown) {
@@ -15,7 +17,7 @@ function setLocale(value: unknown) {
 
 <template>
   <header class="border-b">
-    <nav class="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4">
+    <nav class="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 whitespace-nowrap sm:gap-6">
       <router-link class="font-semibold text-primary" to="/">{{ t('nav.home') }}</router-link>
       <router-link
         class="text-sm text-muted-foreground hover:text-foreground"
@@ -23,6 +25,14 @@ function setLocale(value: unknown) {
         :to="{ name: 'courses' }"
       >
         {{ t('nav.courses') }}
+      </router-link>
+      <router-link
+        v-if="authStore.user"
+        class="text-sm text-muted-foreground hover:text-foreground"
+        active-class="font-medium text-foreground"
+        :to="{ name: 'history' }"
+      >
+        {{ t('history.nav') }}
       </router-link>
       <ToggleGroup
         class="ml-auto"

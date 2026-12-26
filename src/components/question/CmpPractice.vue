@@ -176,6 +176,8 @@ function onKey(event: KeyboardEvent, action: () => void) {
           <span v-if="isCorrect === null"><Kbd>Esc</Kbd> {{ t('practice.skip') }}</span>
         </div>
       </template>
+      <!-- the finished practice; the wrapper decides what to show and whether to save it -->
+      <slot v-else-if="result" name="result" :result="result" />
 
       <template v-if="remaining.length">
         <p class="text-sm text-muted-foreground">{{ t('practice.rule', { count: settings.matchCount }) }}</p>

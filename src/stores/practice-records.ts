@@ -1,0 +1,136 @@
+import { ref, shallowRef, watch } from 'vue'
+import { defineStore } from 'pinia'
+import { fetchChapters } from '@/services/chapter-repository'
+import * as repository from '@/services/practice-repository'
+import { useAuthStore } from '@/stores/auth'
+import { useToastStore } from '@/stores/toast'
+import type { HistoryItem, PracticeRecord, PracticeResult } from '@/types'
+import type { Unsubscribe } from 'firebase/firestore'
+
+export interface RecordSave {
+  userId: string
+  record: PracticeRecord
+  status: 'saving' | 'saved' | 'failed'
+}
+
+export const PAGE_SIZE = 20
+
+export const usePracticeRecordStore = defineStore('practiceRecords', () => {
+  const authStore = useAuthStore()
+  const toast = useToastStore()
+  /* The practices finished since the app was opened. A failed one stays until it is saved */
+  const saves = shallowRef<RecordSave[]>([])
+  /* Grows when someone leaves their account, so that a running practice starts over */
+  const session = ref(0)
+  const history = shallowRef<HistoryItem[]>([])
+  const loaded = ref(false)
+  const failed = ref(false)
+  const hasMore = ref(false)
+  /* Chapter names by course id, then chapter id. A course is missing until its chapters are read */
+  const chapterNames = shallowRef<Record<string, Record<string, string>>>({})
+  const requested = new Set<string>()
+  let pageSize = PAGE_SIZE
+  let stop: Unsubscribe | null = null
+
+  function setStatus(id: string, status: RecordSave['status']) {
+    saves.value = saves.value.map((item) => (item.record.id === id ? { ...item, status } : item))
+  }
+
+  async function write(id: string) {
+    const item = saves.value.find(({ record }) => record.id === id)
+    if (!item || item.userId !== authStore.user?.id) return
+    setStatus(id, 'saving')
+    /* offline this stays pending, and so does the status, until the server answers */
+    const ok = await toast.run('save', 'record', () => repository.saveRecord(item.userId, item.record))
+    setStatus(id, ok ? 'saved' : 'failed')
+  }
+
+  /* Returns the id of the record, or null for a visitor, whose practice is not saved */
+  function save(courseId: string, chapterId: string | null, result: PracticeResult) {
+    const userId = authStore.user?.id
+    if (!userId) return null
+    const record = { ...result, id: repository.newRecordId(userId), courseId, chapterId }
+    saves.value = [...saves.value, { userId, record, status: 'saving' }]
+    write(record.id)
+    return record.id
+  }
+
+  function retry(id: string) {
+    if (saves.value.find(({ record }) => record.id === id)?.status === 'failed') return write(id)
+  }
+
+  async function loadChapterNames(courseId: string) {
+    if (requested.has(courseId)) return
+    requested.add(courseId)
+    const askedIn = session.value
+    try {
+      const chapters = await fetchChapters(courseId)
+      if (askedIn !== session.value) return
+      const names = Object.fromEntries(chapters.map(({ id, name }) => [id, name]))
+      chapterNames.value = { ...chapterNames.value, [courseId]: names }
+    } catch (error) {
+      console.error(error)
+      requested.delete(courseId)
+    }
+  }
+
+  function listen() {
+    stop?.()
+    stop = null
+    const userId = authStore.user?.id
+    if (!userId) return
+    failed.value = false
+    /* one more than is shown, to know whether there is another page */
+    stop = repository.watchRecords(
+      userId,
+      pageSize + 1,
+      (items) => {
+        hasMore.value = items.length > pageSize
+        history.value = items.slice(0, pageSize)
+        loaded.value = true
+        history.value.forEach(({ record }) => loadChapterNames(record.courseId))
+      },
+      (error) => {
+        console.error(error)
+        failed.value = true
+      },
+    )
+  }
+
+  function unsubscribe() {
+    stop?.()
+    stop = null
+    pageSize = PAGE_SIZE
+    history.value = []
+    loaded.value = false
+    failed.value = false
+    hasMore.value = false
+    chapterNames.value = {}
+    requested.clear()
+  }
+
+  function subscribe() {
+    unsubscribe()
+    listen()
+  }
+
+  function loadMore() {
+    pageSize += PAGE_SIZE
+    listen()
+  }
+
+  /* Nothing of one account may stay on screen or be saved after leaving it.
+     Synchronous, so that it has happened before anything else reacts to the new user */
+  watch(
+    () => authStore.user?.id,
+    (_, previous) => {
+      if (!previous) return
+      session.value++
+      saves.value = []
+      unsubscribe()
+    },
+    { flush: 'sync' },
+  )
+
+  return { saves, session, history, loaded, failed, hasMore, chapterNames, save, retry, subscribe, unsubscribe, loadMore }
+})
