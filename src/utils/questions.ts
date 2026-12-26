@@ -10,10 +10,23 @@ export const targetsOf = ({ learning, alternatives = [] }: Omit<QuestionData, 'o
 
 export const cleanTargets = (targets: string[]) => targets.map((target) => target.trim()).filter(Boolean)
 
-export function draftError({ original, targets }: QuestionDraft): 'missing' | 'tooMany' | null {
+/* Positions of the words already typed earlier in the list. Letter case doesn't make a word new */
+export function duplicateTargets(targets: string[]): Set<number> {
+  const seen = new Set<string>()
+  const repeated = new Set<number>()
+  targets.forEach((target, index) => {
+    const word = target.trim().normalize().toLowerCase()
+    if (seen.has(word)) repeated.add(index)
+    else if (word) seen.add(word)
+  })
+  return repeated
+}
+
+export function draftError({ original, targets }: QuestionDraft): 'missing' | 'tooMany' | 'duplicate' | null {
   const count = cleanTargets(targets).length
   if (!original.trim() || !count) return 'missing'
-  return count > MAX_TARGETS ? 'tooMany' : null
+  if (count > MAX_TARGETS) return 'tooMany'
+  return duplicateTargets(targets).size ? 'duplicate' : null
 }
 
 export function toQuestion({ original, targets }: QuestionDraft): QuestionData {

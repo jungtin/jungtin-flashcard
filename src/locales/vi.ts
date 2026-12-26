@@ -29,7 +29,7 @@ const vi: typeof en = {
     bulkExample: 'đàm phán\tnegotiate\tbargain\nmua\tbuy\tpurchase\tacquire\nmèo\tcat',
     copy: 'Sao chép ví dụ', copied: 'Đã sao chép',
     addTarget: 'Thêm từ', removeTarget: 'Bỏ từ',
-    targetMissing: 'Cần có từ gốc và ít nhất một từ đang học', targetTooMany: 'Tối đa {max} từ đang học',
+    targetMissing: 'Cần có từ gốc và ít nhất một từ đang học', targetTooMany: 'Tối đa {max} từ đang học', targetDuplicate: 'Các từ đang học không được trùng nhau',
     preview: 'Xem trước', insert: 'Lưu tất cả', clear: 'Xóa hết',
   },
   practice: {

@@ -6,7 +6,7 @@ import UITargetInputs from '@/components/question/UITargetInputs.vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { TableCell, TableRow } from '@/components/ui/table'
-import { cleanTargets, targetsOf, toQuestion } from '@/utils/questions'
+import { cleanTargets, duplicateTargets, targetsOf, toQuestion } from '@/utils/questions'
 import type { Question, QuestionData } from '@/types'
 
 const props = defineProps<{ question: Question }>()
@@ -35,7 +35,8 @@ function saveTargets() {
     targets.value = saved /* a question needs at least one word */
     return
   }
-  if (same(next, saved)) return
+  /* a repeated word stays on screen with its error, and is not saved */
+  if (same(next, saved) || duplicateTargets(next).size) return
   const { learning, alternatives } = toQuestion({ original: props.question.original, targets: next })
   emit('update', { learning, alternatives })
 }

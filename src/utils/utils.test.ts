@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { appendChapter, moveChapter, removeChapter, sortChapters } from '@/utils/chapter-order'
 import { accentFor } from '@/utils/palette'
-import { draftError, parseBulk, pickNext, targetsOf, toQuestion } from '@/utils/questions'
+import { draftError, duplicateTargets, parseBulk, pickNext, targetsOf, toQuestion } from '@/utils/questions'
 import type { Chapter, ChapterPatches } from '@/types'
 
 const list: Chapter[] = [
@@ -66,6 +66,12 @@ describe('questions', () => {
     expect(draftError(six!)).toBe('tooMany')
     expect(draftError({ original: 'a', targets: [' '] })).toBe('missing')
     expect(draftError({ original: ' ', targets: ['b'] })).toBe('missing')
+  })
+
+  it('rejects a repeated learning word, whatever its case or spacing', () => {
+    expect([...duplicateTargets(['Buy', 'get', ' buy ', '', ''])]).toEqual([2])
+    expect(draftError({ original: 'mua', targets: ['buy', 'BUY'] })).toBe('duplicate')
+    expect(draftError({ original: 'buy', targets: ['buy'] })).toBeNull()
   })
 
   it('stores the first word as learning and the rest as alternatives', () => {

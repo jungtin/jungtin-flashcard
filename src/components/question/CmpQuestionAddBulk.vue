@@ -81,8 +81,8 @@ async function insert() {
               <Input v-model="draft.original" :aria-label="t('question.original')" />
             </TableCell>
             <TableCell class="align-top">
-              <UITargetInputs v-model="draft.targets" :invalid="!!errors[index]" />
-              <p v-if="errors[index]" role="alert" class="mt-1 text-sm text-destructive">
+              <UITargetInputs v-model="draft.targets" :invalid="errors[index] === 'missing' || errors[index] === 'tooMany'" />
+              <p v-if="errors[index] && errors[index] !== 'duplicate'" role="alert" class="mt-1 text-sm text-destructive">
                 {{ t(errors[index] === 'tooMany' ? 'question.targetTooMany' : 'question.targetMissing', { max: MAX_TARGETS }) }}
               </p>
             </TableCell>

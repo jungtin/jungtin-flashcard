@@ -26,7 +26,7 @@ const en = {
     bulkExample: 'cat\tneko\t猫\nto negotiate\t交渉する\tこうしょうする\nhello\tこんにちは',
     copy: 'Copy example', copied: 'Copied',
     addTarget: 'Add word', removeTarget: 'Remove word',
-    targetMissing: 'Fill in the original and at least one learning word', targetTooMany: 'At most {max} learning words',
+    targetMissing: 'Fill in the original and at least one learning word', targetTooMany: 'At most {max} learning words', targetDuplicate: 'Learning words must not repeat',
     preview: 'Preview', insert: 'Save all', clear: 'Clear',
   },
   practice: {
