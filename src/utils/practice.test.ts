@@ -5,6 +5,7 @@ import {
   gradeWord,
   isAccepted,
   progressOf,
+  rankWords,
   toPracticeWord,
 } from '@/utils/practice'
 
@@ -37,6 +38,23 @@ describe('practice', () => {
     const word = toPracticeWord(question)
     expect(progressOf([{ ...word, correct: 3 }, word], 3)).toBe(50)
     expect(progressOf([], 3)).toBe(0)
+  })
+
+  it('ranks the most missed words first, then the most repeated', () => {
+    const word = toPracticeWord(question)
+    const words = [
+      { ...word, questionId: 'clean', seen: 3, correct: 3 },
+      { ...word, questionId: 'missed-once', seen: 4, correct: 3 },
+      { ...word, questionId: 'missed-twice', seen: 5, correct: 3 },
+      { ...word, questionId: 'unfinished', seen: 6, correct: 5 },
+    ]
+    expect(rankWords(words).map(({ questionId }) => questionId)).toEqual([
+      'missed-twice',
+      'unfinished',
+      'missed-once',
+      'clean',
+    ])
+    expect(words[0]!.questionId).toBe('clean')
   })
 
   it('formats durations', () => {

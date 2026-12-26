@@ -1,4 +1,4 @@
-import { collection, doc, onSnapshot, updateDoc, writeBatch } from 'firebase/firestore'
+import { collection, doc, getDocs, onSnapshot, updateDoc, writeBatch } from 'firebase/firestore'
 import type { DocumentSnapshot, FirestoreError, Unsubscribe } from 'firebase/firestore'
 import type { Chapter, ChapterChanges, ChapterData } from '@/types'
 import { db } from '@/services/firebase'
@@ -13,6 +13,9 @@ export const watchChapters = (
   onError: (error: FirestoreError) => void,
 ): Unsubscribe =>
   onSnapshot(chaptersRef(courseId), (snapshot) => onData(snapshot.docs.map(toModel)), onError)
+
+/* Read once, for places that only need the names */
+export const fetchChapters = async (courseId: string) => (await getDocs(chaptersRef(courseId))).docs.map(toModel)
 
 export const newChapterId = (courseId: string) => doc(chaptersRef(courseId)).id
 

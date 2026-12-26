@@ -70,6 +70,19 @@ export interface PracticeResult {
   words: PracticeWord[]
 }
 
+/* A saved practice. `chapterId` is null when practising incorrect words */
+export interface PracticeRecord extends PracticeResult {
+  id: string
+  courseId: string
+  chapterId: string | null
+}
+
+/* A record in the history. `pending` until the server has it */
+export interface HistoryItem {
+  record: PracticeRecord
+  pending: boolean
+}
+
 /* A question while it is being typed: `learning` and `alternatives` as one list */
 export interface QuestionDraft {
   original: string

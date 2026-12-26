@@ -50,6 +50,13 @@ export function progressOf(words: PracticeWord[], matchCount: number) {
   return total ? Math.round((done / total) * 100) : 0
 }
 
+/* Times a word was answered incorrectly */
+export const missedCount = (word: PracticeWord) => word.seen - word.correct
+
+/* The most missed first. In a finished practice this is also the most repeated first */
+export const rankWords = (words: PracticeWord[]) =>
+  [...words].sort((a, b) => missedCount(b) - missedCount(a) || b.seen - a.seen)
+
 /* 75000 is "01:15" */
 export function formatDuration(ms: number) {
   const seconds = Math.floor(ms / 1000)

@@ -3,6 +3,7 @@ import NProgress from 'nprogress'
 
 import ViewCourse from '@/components/course/ViewCourse.vue'
 import ViewCourseDetail from '@/components/course/ViewCourseDetail.vue'
+import ViewHistory from '@/components/practice/ViewHistory.vue'
 import ViewQuestion from '@/components/question/ViewQuestion.vue'
 import CmpQuestionListing from '@/components/question/CmpQuestionListing.vue'
 import CmpQuestionModification from '@/components/question/CmpQuestionModification.vue'
@@ -12,6 +13,7 @@ import CmpQuestionPractice from '@/components/question/CmpQuestionPractice.vue'
 const routes = [
   { name: 'home', path: '/', redirect: { name: 'courses' } },
   { name: 'courses', path: '/courses', component: ViewCourse },
+  { name: 'history', path: '/history', component: ViewHistory },
   {
     name: 'course-detail',
     path: '/courses/:courseId',
