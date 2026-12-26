@@ -38,7 +38,7 @@ Every agent must follow this file when generating or modifying code or documenta
 | ------------------ | -------------------------------------------- |
 | `src/components/`  | Components, grouped by feature               |
 | `src/stores/`      | Shared state and actions (Pinia)             |
-| `src/services/`    | The only place allowed to call Firebase      |
+| `src/services/`    | The only place allowed to call Firebase or other APIs |
 | `src/composables/` | Reusable Vue logic                           |
 | `src/locales/`     | UI texts, one file per language              |
 | `src/utils/`       | Plain JavaScript, no Vue or Firebase imports |
@@ -85,6 +85,8 @@ Every agent must follow this file when generating or modifying code or documenta
 - Firestore path: `courses/{courseId}/chapters/{chapterId}/questions/{questionId}`.
 - A question has `original`, `learning` and `alternatives` (other accepted words). Older
   documents have no `alternatives`, so read the words with `targetsOf` from `src/utils/questions.ts`.
+- `courses/{courseId}.gifId` is optional and holds a GIPHY id. Never store GIPHY URLs or pictures:
+  their terms forbid it.
 - Chapters form a doubly linked list (`prevRefId`, `nextRefId`).
 - Do not change the data structure without approval. `npm run dev` connects to the real database.
 

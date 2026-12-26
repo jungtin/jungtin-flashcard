@@ -21,7 +21,9 @@ The article gives no hex values, so these are our own reading of them.
   because not everyone can tell the two apart.
 - Do not use `persimmon` for errors. It is too close to red.
 - Do not put white text on `wasabi`, `cool-blue` or `persimmon`: the contrast is too low.
-- Course covers get their colour from `accentFor(id)` in `src/utils/palette.ts`.
+- Course covers show a still picture from GIPHY. Without one, they show the colour from
+  `accentFor(id)` in `src/utils/palette.ts`.
+- The owner chose not to show the "Powered By GIPHY" credit, although GIPHY's API terms ask for it.
 - Use tokens such as `bg-primary`, never hex values in components. Tokens live in `src/style.css`.
 
 ## Buttons
