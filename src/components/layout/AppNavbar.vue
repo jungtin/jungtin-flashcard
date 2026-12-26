@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import AuthButton from '@/components/auth/AuthButton.vue'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { locales } from '@/i18n'
 import type { Locale } from '@/i18n'
@@ -34,6 +35,7 @@ function setLocale(value: unknown) {
       >
         <ToggleGroupItem v-for="item in locales" :key="item" :value="item">{{ item.toUpperCase() }}</ToggleGroupItem>
       </ToggleGroup>
+      <AuthButton />
     </nav>
   </header>
 </template>

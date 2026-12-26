@@ -18,6 +18,12 @@ export interface Question {
   learning: string
 }
 
+/* The signed-in Google account */
+export interface AuthUser {
+  id: string
+  name: string
+}
+
 /* The id is the document's name, so it is not part of the data we write */
 export type CourseData = Omit<Course, 'id'>
 export type ChapterData = Omit<Chapter, 'id'>

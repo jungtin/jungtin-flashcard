@@ -4,6 +4,7 @@ const en = {
     required: 'This field is required', shortcut: 'Quick submit',
   },
   nav: { home: 'Flashcard', courses: 'Courses', language: 'Language' },
+  auth: { signIn: 'Sign in', signOut: 'Sign out', viewOnly: 'view only', error: 'Something went wrong. Please try again.' },
   home: { title: 'Learn languages with flashcards', subtitle: 'Create a course, add your words and practise until they stick.', start: 'Get started' },
   course: {
     title: 'Courses', new: 'New course', open: "Let's go", createTitle: 'Create course', updateTitle: 'Update course',
