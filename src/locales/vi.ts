@@ -30,7 +30,13 @@ const vi: typeof en = {
     copy: 'Sao chép ví dụ', copied: 'Đã sao chép',
     addTarget: 'Thêm từ', removeTarget: 'Bỏ từ',
     targetMissing: 'Cần có từ gốc và ít nhất một từ đang học', targetTooMany: 'Tối đa {max} từ đang học', targetDuplicate: 'Các từ đang học không được trùng nhau',
+    wordForm: 'Loại từ', wordFormPick: 'Chọn loại từ', wordFormMissing: 'Hãy chọn loại từ',
+    wordFormAll: 'Áp dụng cho mọi dòng', wordFormAllMissing: 'Chọn loại từ cho mọi dòng trước khi lưu',
     preview: 'Xem trước', insert: 'Lưu tất cả', clear: 'Xóa hết',
+  },
+  wordForm: {
+    noun: 'Danh từ', verb: 'Động từ', adjective: 'Tính từ', adverb: 'Trạng từ', pronoun: 'Đại từ', preposition: 'Giới từ',
+    conjunction: 'Liên từ', interjection: 'Thán từ', 'phrasal-verb': 'Cụm động từ', phrase: 'Thành ngữ / cụm từ',
   },
   practice: {
     reversed: 'Trả lời bằng từ gốc', loading: 'Đang tải...', done: 'Hoàn thành!', correct: 'Chính xác!', incorrect: 'Chưa đúng',

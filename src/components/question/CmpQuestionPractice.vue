@@ -3,6 +3,7 @@ import { computed, toRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Check, X } from '@lucide/vue'
 import CmpQuestionEmpty from '@/components/question/CmpQuestionEmpty.vue'
+import UIWordFormBadge from '@/components/question/UIWordFormBadge.vue'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Kbd } from '@/components/ui/kbd'
@@ -19,6 +20,9 @@ const questionStore = useQuestionStore()
 const { answer, card, isCorrect, maxStack, next, progress, remaining, reversed, submit } = usePractice(
   toRef(() => questionStore.questions),
 )
+
+/* The word form belongs to the original word, so it must not appear beside the learning word */
+const originalShown = computed(() => reversed.value === (isCorrect.value !== null))
 
 const cardColor = computed(() => {
   if (isCorrect.value === null) return 'bg-primary text-primary-foreground'
@@ -57,6 +61,7 @@ function onKey(event: KeyboardEvent, action: () => void) {
         </p>
         <p class="text-4xl font-semibold wrap-anywhere sm:text-5xl">{{ card.answers.join(' / ') }}</p>
       </template>
+      <UIWordFormBadge v-if="card && originalShown" :word-form="card.wordForm" />
     </Card>
 
     <Input
@@ -86,7 +91,10 @@ function onKey(event: KeyboardEvent, action: () => void) {
       </TableHeader>
       <TableBody>
         <TableRow v-for="question in remaining" :key="question.id">
-          <TableCell class="whitespace-normal wrap-anywhere">{{ reversed ? targetsOf(question).join(' / ') : question.original }}</TableCell>
+          <TableCell class="whitespace-normal wrap-anywhere">
+            {{ reversed ? targetsOf(question).join(' / ') : question.original }}
+            <UIWordFormBadge v-if="!reversed" :word-form="question.wordForm" />
+          </TableCell>
           <TableCell class="text-right tabular-nums">{{ question.answeredNumber }}/{{ maxStack }}</TableCell>
         </TableRow>
       </TableBody>

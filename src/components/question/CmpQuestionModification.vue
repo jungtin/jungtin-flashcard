@@ -5,6 +5,7 @@ import { Plus } from '@lucide/vue'
 import CmpQuestionEmpty from '@/components/question/CmpQuestionEmpty.vue'
 import UIQuestionItem from '@/components/question/UIQuestionItem.vue'
 import UITargetInputs from '@/components/question/UITargetInputs.vue'
+import UIWordFormSelect from '@/components/question/UIWordFormSelect.vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -15,14 +16,17 @@ import type { QuestionDraft } from '@/types'
 const { t } = useI18n()
 const questionStore = useQuestionStore()
 const showForm = ref(false)
-const emptyForm = (): QuestionDraft => ({ original: '', targets: [''] })
+const emptyForm = (): QuestionDraft => ({ original: '', targets: [''], wordForm: undefined })
 const form = reactive(emptyForm())
+const submitted = ref(false) /* don't ask for a word form before the first try */
 
 async function submit() {
+  submitted.value = true
   if (draftError(form)) return
 
   if (await questionStore.create(toQuestion(form))) {
     Object.assign(form, emptyForm())
+    submitted.value = false
   }
 }
 </script>
@@ -34,6 +38,12 @@ async function submit() {
     </Button>
     <form v-show="showForm" class="flex flex-col gap-2 sm:flex-row sm:items-start" @submit.prevent="submit">
       <Input v-model="form.original" :aria-label="t('question.original')" :placeholder="t('question.original')" />
+      <div class="grid w-full gap-1">
+        <UIWordFormSelect v-model="form.wordForm" :invalid="submitted && !form.wordForm" />
+        <p v-if="submitted && !form.wordForm" role="alert" class="text-sm text-destructive">
+          {{ t('question.wordFormMissing') }}
+        </p>
+      </div>
       <UITargetInputs v-model="form.targets" class="w-full" />
       <Button type="submit" variant="secondary">{{ t('common.add') }}</Button>
     </form>
@@ -41,6 +51,7 @@ async function submit() {
       <TableHeader>
         <TableRow>
           <TableHead>{{ t('question.original') }}</TableHead>
+          <TableHead>{{ t('question.wordForm') }}</TableHead>
           <TableHead>{{ t('question.learning') }}</TableHead>
           <TableHead class="w-0"></TableHead>
         </TableRow>
