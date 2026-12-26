@@ -21,8 +21,12 @@ const en = {
     practice: 'Practice', modification: 'Edit', listing: 'List', bulk: 'Bulk add',
     original: 'Original', learning: 'Learning', new: 'New question', empty: 'No questions yet',
     emptyHint: 'Add questions one by one, or paste many at once.',
-    bulkLabel: 'Paste two columns from a spreadsheet', bulkHint: 'One question per line: original, tab, learning. Works with Excel and',
+    bulkLabel: 'Paste columns from a spreadsheet', bulkHint: 'One question per line: original, tab, learning. Works with Excel and',
+    bulkMultiHint: 'A question can have several learning words: separate each with a tab, up to {max}. Any of them counts as correct. Try this example:',
+    bulkExample: 'cat\tneko\t猫\nto negotiate\t交渉する\tこうしょうする\nhello\tこんにちは',
+    copy: 'Copy example', copied: 'Copied',
     addTarget: 'Add word', removeTarget: 'Remove word',
+    targetMissing: 'Fill in the original and at least one learning word', targetTooMany: 'At most {max} learning words',
     preview: 'Preview', insert: 'Save all', clear: 'Clear',
   },
   practice: {

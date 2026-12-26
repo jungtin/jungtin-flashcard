@@ -24,8 +24,12 @@ const vi: typeof en = {
     practice: 'Luyện tập', modification: 'Chỉnh sửa', listing: 'Danh sách', bulk: 'Thêm nhiều',
     original: 'Từ gốc', learning: 'Từ đang học', new: 'Câu hỏi mới', empty: 'Chưa có câu hỏi',
     emptyHint: 'Thêm từng câu, hoặc dán nhiều câu cùng lúc.',
-    bulkLabel: 'Dán hai cột từ bảng tính', bulkHint: 'Mỗi dòng một câu: từ gốc, tab, từ đang học. Dùng được với Excel và',
+    bulkLabel: 'Dán các cột từ bảng tính', bulkHint: 'Mỗi dòng một câu: từ gốc, tab, từ đang học. Dùng được với Excel và',
+    bulkMultiHint: 'Một câu có thể có nhiều từ đang học: mỗi từ cách nhau bằng một tab, tối đa {max} từ. Trả lời đúng một từ bất kỳ là được. Thử với ví dụ này:',
+    bulkExample: 'đàm phán\tnegotiate\tbargain\nmua\tbuy\tpurchase\tacquire\nmèo\tcat',
+    copy: 'Sao chép ví dụ', copied: 'Đã sao chép',
     addTarget: 'Thêm từ', removeTarget: 'Bỏ từ',
+    targetMissing: 'Cần có từ gốc và ít nhất một từ đang học', targetTooMany: 'Tối đa {max} từ đang học',
     preview: 'Xem trước', insert: 'Lưu tất cả', clear: 'Xóa hết',
   },
   practice: {

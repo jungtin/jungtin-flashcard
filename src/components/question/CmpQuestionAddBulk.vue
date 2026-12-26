@@ -1,21 +1,27 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import { useClipboard } from '@vueuse/core'
+import { Check, Copy } from '@lucide/vue'
+import UITargetInputs from '@/components/question/UITargetInputs.vue'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Textarea } from '@/components/ui/textarea'
 import { useQuestionStore } from '@/stores/questions'
-import { parseBulk } from '@/utils/questions'
-import type { QuestionData } from '@/types'
+import { draftError, MAX_TARGETS, parseBulk, toQuestion } from '@/utils/questions'
+import type { QuestionDraft } from '@/types'
 
 const { t } = useI18n()
 const questionStore = useQuestionStore()
 const router = useRouter()
 const input = ref('')
-const drafts = ref<QuestionData[]>([])
+const drafts = ref<QuestionDraft[]>([])
+const errors = computed(() => drafts.value.map(draftError))
+const valid = computed(() => errors.value.every((error) => !error))
+const { copy, copied } = useClipboard({ legacy: true })
 
 function preview() {
   drafts.value.push(...parseBulk(input.value))
@@ -28,7 +34,8 @@ function clear() {
 }
 
 async function insert() {
-  if (await questionStore.createMany(drafts.value.map((draft) => ({ ...draft })))) {
+  if (!valid.value) return
+  if (await questionStore.createMany(drafts.value.map(toQuestion))) {
     clear()
     router.push({ name: 'question-listing' })
   }
@@ -44,6 +51,21 @@ async function insert() {
         {{ t('question.bulkHint') }} <a href="https://docs.google.com/spreadsheets/u/0/">Google Sheets</a>.
       </FieldDescription>
     </Field>
+    <div class="grid gap-2 text-sm text-muted-foreground">
+      <p>{{ t('question.bulkMultiHint', { max: MAX_TARGETS }) }}</p>
+      <div class="flex items-start gap-2 rounded-lg border bg-muted p-3 text-foreground">
+        <pre class="min-w-0 flex-1 overflow-x-auto font-mono [tab-size:8]"><code>{{ t('question.bulkExample') }}</code></pre>
+        <Button
+          variant="ghost"
+          size="icon"
+          :aria-label="t(copied ? 'question.copied' : 'question.copy')"
+          :title="t(copied ? 'question.copied' : 'question.copy')"
+          @click="copy(t('question.bulkExample'))"
+        >
+          <component :is="copied ? Check : Copy" />
+        </Button>
+      </div>
+    </div>
     <Button class="justify-self-start" variant="secondary" @click="preview">{{ t('question.preview') }}</Button>
     <template v-if="drafts.length">
       <Table>
@@ -55,14 +77,21 @@ async function insert() {
         </TableHeader>
         <TableBody>
           <TableRow v-for="(draft, index) in drafts" :key="index">
-            <TableCell><Input v-model="draft.original" :aria-label="t('question.original')" /></TableCell>
-            <TableCell><Input v-model="draft.learning" :aria-label="t('question.learning')" /></TableCell>
+            <TableCell class="align-top">
+              <Input v-model="draft.original" :aria-label="t('question.original')" />
+            </TableCell>
+            <TableCell class="align-top">
+              <UITargetInputs v-model="draft.targets" :invalid="!!errors[index]" />
+              <p v-if="errors[index]" role="alert" class="mt-1 text-sm text-destructive">
+                {{ t(errors[index] === 'tooMany' ? 'question.targetTooMany' : 'question.targetMissing', { max: MAX_TARGETS }) }}
+              </p>
+            </TableCell>
           </TableRow>
         </TableBody>
       </Table>
       <div class="flex justify-end gap-2">
         <Button variant="outline" @click="clear">{{ t('question.clear') }}</Button>
-        <Button @click="insert">{{ t('question.insert') }}</Button>
+        <Button :disabled="!valid" @click="insert">{{ t('question.insert') }}</Button>
       </div>
     </template>
   </div>

@@ -49,15 +49,21 @@ describe('chapter order', () => {
 describe('questions', () => {
   it('parses spreadsheet rows and skips incomplete ones', () => {
     expect(parseBulk('neko\tcat\r\nbad\n\ninu\tdog')).toEqual([
-      { original: 'neko', learning: 'cat' },
-      { original: 'inu', learning: 'dog' },
+      { original: 'neko', targets: ['cat'] },
+      { original: 'inu', targets: ['dog'] },
     ])
   })
 
-  it('needs an original and one to five learning words', () => {
-    const words = ['1', '2', '3', '4', '5']
-    expect(draftError({ original: 'a', targets: words })).toBeNull()
-    expect(draftError({ original: 'a', targets: [...words, '6'] })).toBe('tooMany')
+  it('reads every column after the first as a learning word', () => {
+    expect(parseBulk('buy\tmua\t\tsắm \t\r\n\tno original')).toEqual([
+      { original: 'buy', targets: ['mua', 'sắm'] },
+    ])
+  })
+
+  it('accepts up to five learning words', () => {
+    const [five, six] = parseBulk('a\t1\t2\t3\t4\t5\nb\t1\t2\t3\t4\t5\t6')
+    expect(draftError(five!)).toBeNull()
+    expect(draftError(six!)).toBe('tooMany')
     expect(draftError({ original: 'a', targets: [' '] })).toBe('missing')
     expect(draftError({ original: ' ', targets: ['b'] })).toBe('missing')
   })

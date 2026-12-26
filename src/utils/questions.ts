@@ -21,12 +21,16 @@ export function toQuestion({ original, targets }: QuestionDraft): QuestionData {
   return { original: original.trim(), learning, alternatives }
 }
 
-/* One question per line: "original<TAB>learning", as copied from a spreadsheet */
-export function parseBulk(text: string): QuestionData[] {
-  return text
-    .split('\n')
-    .map((line) => line.split('\t').map((cell) => cell.trim()))
-    .flatMap(([original, learning]) => (original && learning ? [{ original, learning }] : []))
+/*
+ * One question per line: "original<TAB>learning<TAB>another learning...", as copied from a spreadsheet.
+ * Lines with too many words are kept, so the user can see and fix them.
+ */
+export function parseBulk(text: string): QuestionDraft[] {
+  return text.split('\n').flatMap((line) => {
+    const [original = '', ...cells] = line.split('\t').map((cell) => cell.trim())
+    const targets = cleanTargets(cells)
+    return original && targets.length ? [{ original, targets }] : []
+  })
 }
 
 /* A random question, avoiding the current one when there is another choice */

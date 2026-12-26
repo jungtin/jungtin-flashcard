@@ -7,6 +7,7 @@ import { MAX_TARGETS } from '@/utils/questions'
 
 /* One input per learning word, with a button to add the next one below */
 const targets = defineModel<string[]>({ required: true })
+defineProps<{ invalid?: boolean }>()
 const emit = defineEmits<{ commit: [] }>()
 const { t } = useI18n()
 
@@ -30,6 +31,7 @@ function remove(index: number) {
       <Input
         :model-value="target"
         :aria-label="`${t('question.learning')} ${index + 1}`"
+        :aria-invalid="invalid"
         :placeholder="t('question.learning')"
         @update:model-value="set(index, $event)"
         @change="$emit('commit')"
