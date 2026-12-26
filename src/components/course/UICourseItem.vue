@@ -6,7 +6,7 @@ import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/comp
 import { accentFor } from '@/utils/palette'
 import type { Course } from '@/types'
 
-defineProps<{ course: Course }>()
+defineProps<{ course: Course; editable: boolean }>()
 defineEmits<{ edit: []; remove: [] }>()
 const { t } = useI18n()
 </script>
@@ -22,12 +22,14 @@ const { t } = useI18n()
       <Button as-child>
         <router-link :to="{ name: 'course-detail', params: { courseId: course.id } }">{{ t('course.open') }}</router-link>
       </Button>
-      <Button class="ml-auto" variant="ghost" size="icon" :aria-label="t('common.edit')" @click="$emit('edit')">
-        <Pencil />
-      </Button>
-      <Button variant="ghost" size="icon" :aria-label="t('common.remove')" @click="$emit('remove')">
-        <Trash2 />
-      </Button>
+      <template v-if="editable">
+        <Button class="ml-auto" variant="ghost" size="icon" :aria-label="t('common.edit')" @click="$emit('edit')">
+          <Pencil />
+        </Button>
+        <Button variant="ghost" size="icon" :aria-label="t('common.remove')" @click="$emit('remove')">
+          <Trash2 />
+        </Button>
+      </template>
     </CardFooter>
   </Card>
 </template>

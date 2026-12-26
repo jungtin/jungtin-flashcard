@@ -14,6 +14,7 @@ A mini project to practise what I learned in a Udemy course.
 - Manage chapters (add, edit, delete, reorder). A chapter has many questions or keywords.
 - Manage questions and keywords (add, edit, delete).
 - Practise them as flashcards.
+- Everyone can view and practise. Only the owner, signed in with Google, can edit.
 - Add many questions at once by pasting from a Google Spreadsheet.
 
 Deployed at [Jungtin Flashcard](https://jungtin-flash-card.web.app/).

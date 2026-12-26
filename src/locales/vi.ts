@@ -7,6 +7,7 @@ const vi: typeof en = {
     required: 'Không được để trống', shortcut: 'Lưu nhanh',
   },
   nav: { home: 'Flashcard', courses: 'Khóa học', language: 'Ngôn ngữ' },
+  auth: { signIn: 'Đăng nhập', signOut: 'Đăng xuất', viewOnly: 'chỉ xem', error: 'Có lỗi xảy ra. Vui lòng thử lại.' },
   home: { title: 'Học ngôn ngữ bằng flashcard', subtitle: 'Tạo khóa học, thêm từ vựng và luyện tập đến khi thuộc.', start: 'Bắt đầu' },
   course: {
     title: 'Khóa học', new: 'Khóa học mới', open: 'Vào học', createTitle: 'Tạo khóa học', updateTitle: 'Cập nhật khóa học',

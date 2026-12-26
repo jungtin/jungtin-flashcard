@@ -7,10 +7,12 @@ import ModalCourse from '@/components/course/ModalCourse.vue'
 import UICourseItem from '@/components/course/UICourseItem.vue'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
+import { useAuthStore } from '@/stores/auth'
 import { useCourseStore } from '@/stores/courses'
 import type { Course } from '@/types'
 
 const { t } = useI18n()
+const authStore = useAuthStore()
 const courseStore = useCourseStore()
 const modal = useTemplateRef<InstanceType<typeof ModalCourse>>('courseModal')
 const confirmDialog = useTemplateRef<InstanceType<typeof ConfirmDialog>>('confirm')
@@ -29,12 +31,12 @@ function confirmRemove(course: Course) {
   <main class="mx-auto max-w-6xl px-4 py-8">
     <div class="mb-6 flex items-center justify-between">
       <h1 class="text-2xl font-semibold">{{ t('course.title') }}</h1>
-      <Button @click="modal?.open()"><Plus /> {{ t('course.new') }}</Button>
+      <Button v-if="authStore.isOwner" @click="modal?.open()"><Plus /> {{ t('course.new') }}</Button>
     </div>
     <Empty v-if="courseStore.loaded && !courseStore.courses.length" class="border">
       <EmptyHeader>
         <EmptyTitle>{{ t('course.empty') }}</EmptyTitle>
-        <EmptyDescription>{{ t('course.emptyHint') }}</EmptyDescription>
+        <EmptyDescription v-if="authStore.isOwner">{{ t('course.emptyHint') }}</EmptyDescription>
       </EmptyHeader>
     </Empty>
     <div v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -42,6 +44,7 @@ function confirmRemove(course: Course) {
         v-for="course in courseStore.courses"
         :key="course.id"
         :course="course"
+        :editable="authStore.isOwner"
         @edit="modal?.open(course)"
         @remove="confirmRemove(course)"
       />

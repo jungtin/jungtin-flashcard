@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUp, Pencil, Trash2 } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import type { Chapter } from '@/types'
 
-defineProps<{ chapter: Chapter }>()
+defineProps<{ chapter: Chapter; editable: boolean }>()
 defineEmits<{ edit: []; remove: []; move: [offset: -1 | 1] }>()
 const { t } = useI18n()
 </script>
@@ -18,7 +18,7 @@ const { t } = useI18n()
     >
       {{ chapter.name }}
     </router-link>
-    <div class="relative z-10 mt-2 flex w-fit gap-1">
+    <div v-if="editable" class="relative z-10 mt-2 flex w-fit gap-1">
       <Button variant="ghost" size="icon-sm" :aria-label="t('chapter.moveUp')" @click="$emit('move', -1)"><ArrowUp /></Button>
       <Button variant="ghost" size="icon-sm" :aria-label="t('chapter.moveDown')" @click="$emit('move', 1)"><ArrowDown /></Button>
       <Button variant="ghost" size="icon-sm" :aria-label="t('common.edit')" @click="$emit('edit')"><Pencil /></Button>
