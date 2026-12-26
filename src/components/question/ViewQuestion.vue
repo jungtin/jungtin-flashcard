@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useAuthStore } from '@/stores/auth'
 import { useQuestionStore } from '@/stores/questions'
 
 const props = defineProps<{ courseId: string; chapterId: string }>()
@@ -10,14 +11,26 @@ const props = defineProps<{ courseId: string; chapterId: string }>()
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
+const authStore = useAuthStore()
 const questionStore = useQuestionStore()
 const current = computed(() => String(route.name))
-const tabs = [
+const allTabs = [
   { name: 'question-practice', label: 'question.practice' },
-  { name: 'question-modification', label: 'question.modification' },
+  { name: 'question-modification', label: 'question.modification', ownerOnly: true },
   { name: 'question-listing', label: 'question.listing' },
-  { name: 'question-add-bulk', label: 'question.bulk' },
+  { name: 'question-add-bulk', label: 'question.bulk', ownerOnly: true },
 ]
+const tabs = computed(() => allTabs.filter((tab) => !tab.ownerOnly || authStore.isOwner))
+
+/* A visitor can still reach an owner tab by its address, or by signing out while on it */
+watch(
+  [() => authStore.ready, tabs, current],
+  () => {
+    const hidden = allTabs.some((tab) => tab.name === current.value) && !tabs.value.some((tab) => tab.name === current.value)
+    if (authStore.ready && hidden) router.replace({ name: 'question-practice' })
+  },
+  { immediate: true },
+)
 
 watch(
   () => [props.courseId, props.chapterId],
