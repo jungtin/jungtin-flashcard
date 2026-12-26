@@ -43,6 +43,9 @@ const vi: typeof en = {
     reversed: 'Trả lời bằng từ gốc', loading: 'Đang tải...', done: 'Hoàn thành!', correct: 'Chính xác!', incorrect: 'Chưa đúng',
     answer: 'Đáp án', placeholder: 'Nhập câu trả lời', check: 'kiểm tra', next: 'tiếp', skip: 'bỏ qua',
     rule: 'Một câu hoàn thành sau {count} lần trả lời đúng.', times: 'Số lần đúng', progress: 'Tiến độ',
+    settings: 'Cài đặt luyện tập', matchCount: 'Số lần đúng cần cho mỗi từ', secondsPerWord: 'Số giây cho mỗi từ',
+    range: 'Nhập số nguyên từ {min} đến {max}', start: 'Bắt đầu luyện tập', again: 'Luyện lại',
+    totalTime: 'Tổng thời gian', timeLeft: 'Số giây còn lại', timeUp: 'Hết giờ',
   },
   toast: {
     subject: { course: 'khóa học', chapter: 'chương', question: 'câu hỏi', questions: 'các câu hỏi' },

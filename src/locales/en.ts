@@ -40,6 +40,9 @@ const en = {
     reversed: 'Answer in original', loading: 'Loading...', done: 'All done!', correct: 'Correct!', incorrect: 'Not quite',
     answer: 'Answer', placeholder: 'Type your answer', check: 'check', next: 'next', skip: 'skip',
     rule: 'A question is done after {count} correct answers.', times: 'Correct', progress: 'Progress',
+    settings: 'Practice settings', matchCount: 'Correct answers needed per word', secondsPerWord: 'Seconds per word',
+    range: 'Enter a whole number from {min} to {max}', start: 'Start practice', again: 'Practise again',
+    totalTime: 'Total time', timeLeft: 'Seconds left', timeUp: 'Time is up',
   },
   toast: {
     subject: { course: 'Course', chapter: 'Chapter', question: 'Question', questions: 'Questions' },

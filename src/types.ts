@@ -37,6 +37,39 @@ export interface Question {
   wordForm?: WordForm
 }
 
+/* A question in a practice, which can mix several chapters */
+export interface PracticeQuestion extends Question {
+  chapterId: string
+}
+
+export interface PracticeSettings {
+  /* Correct answers needed per word */
+  matchCount: number
+  secondsPerWord: number
+  /* Show the learning word and answer with the original */
+  reversed: boolean
+}
+
+export interface PracticeWord {
+  questionId: string
+  chapterId: string
+  /* Copied, so that history survives when a question is edited or deleted */
+  original: string
+  wordForm?: WordForm
+  seen: number /* times graded, including timeouts and skips */
+  correct: number
+  wrongAnswers: string[] /* as typed; '' for an empty timeout or a skip */
+}
+
+/* A finished practice. Times are milliseconds since 1970 */
+export interface PracticeResult {
+  startedAt: number
+  finishedAt: number
+  durationMs: number
+  settings: PracticeSettings
+  words: PracticeWord[]
+}
+
 /* A question while it is being typed: `learning` and `alternatives` as one list */
 export interface QuestionDraft {
   original: string

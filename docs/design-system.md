@@ -17,6 +17,8 @@ The article gives no hex values, so these are our own reading of them.
 | `persimmon`  | `#f0562b` | Progress                                       |
 | `wasabi`     | `#d3e04a` | Course covers only                             |
 
+- Each word form has its own colour, set in `UIWordFormBadge.vue` from Tailwind's light shades. These
+  are the only colours outside the five above. Keep red and green out of them.
 - Correct is green (`success`), wrong is red (`destructive`). Always add an icon or text too,
   because not everyone can tell the two apart.
 - Do not use `persimmon` for errors. It is too close to red.
