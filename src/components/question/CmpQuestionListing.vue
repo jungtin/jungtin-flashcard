@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n'
 import CmpQuestionEmpty from '@/components/question/CmpQuestionEmpty.vue'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useQuestionStore } from '@/stores/questions'
+import { targetsOf } from '@/utils/questions'
 
 const { t } = useI18n()
 const questionStore = useQuestionStore()
@@ -18,8 +19,10 @@ const questionStore = useQuestionStore()
     </TableHeader>
     <TableBody>
       <TableRow v-for="question in questionStore.questions" :key="question.id">
-        <TableCell class="whitespace-normal wrap-anywhere">{{ question.original }}</TableCell>
-        <TableCell class="whitespace-normal wrap-anywhere">{{ question.learning }}</TableCell>
+        <TableCell class="whitespace-normal align-top wrap-anywhere">{{ question.original }}</TableCell>
+        <TableCell class="whitespace-normal align-top wrap-anywhere">
+          <p v-for="(target, index) in targetsOf(question)" :key="index">{{ target }}</p>
+        </TableCell>
       </TableRow>
     </TableBody>
   </Table>
