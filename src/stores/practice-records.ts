@@ -4,7 +4,7 @@ import { fetchChapters } from '@/services/chapter-repository'
 import * as repository from '@/services/practice-repository'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
-import type { HistoryItem, PracticeRecord, PracticeResult } from '@/types'
+import type { PracticeRecord, PracticeResult } from '@/types'
 import type { Unsubscribe } from 'firebase/firestore'
 
 export interface RecordSave {
@@ -22,7 +22,7 @@ export const usePracticeRecordStore = defineStore('practiceRecords', () => {
   const saves = shallowRef<RecordSave[]>([])
   /* Grows when someone leaves their account, so that a running practice starts over */
   const session = ref(0)
-  const history = shallowRef<HistoryItem[]>([])
+  const history = shallowRef<PracticeRecord[]>([])
   const loaded = ref(false)
   const failed = ref(false)
   const hasMore = ref(false)
@@ -40,7 +40,7 @@ export const usePracticeRecordStore = defineStore('practiceRecords', () => {
     const item = saves.value.find(({ record }) => record.id === id)
     if (!item || item.userId !== authStore.user?.id) return
     setStatus(id, 'saving')
-    /* offline this stays pending, and so does the status, until the server answers */
+    /* offline this fails after a few attempts, and the user can try again */
     const ok = await toast.run('save', 'record', () => repository.saveRecord(item.userId, item.record))
     setStatus(id, ok ? 'saved' : 'failed')
   }
@@ -84,11 +84,11 @@ export const usePracticeRecordStore = defineStore('practiceRecords', () => {
     stop = repository.watchRecords(
       userId,
       pageSize + 1,
-      (items) => {
-        hasMore.value = items.length > pageSize
-        history.value = items.slice(0, pageSize)
+      (records) => {
+        hasMore.value = records.length > pageSize
+        history.value = records.slice(0, pageSize)
         loaded.value = true
-        history.value.forEach(({ record }) => loadChapterNames(record.courseId))
+        history.value.forEach((record) => loadChapterNames(record.courseId))
       },
       (error) => {
         console.error(error)

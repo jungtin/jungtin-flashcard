@@ -1,4 +1,4 @@
-import { addDoc, collection, deleteDoc, doc, onSnapshot, updateDoc, writeBatch } from 'firebase/firestore'
+import { addDoc, collection, deleteDoc, doc, getDocFromServer, onSnapshot, updateDoc, writeBatch } from 'firebase/firestore'
 import type { DocumentSnapshot, FirestoreError, Unsubscribe } from 'firebase/firestore'
 import type { Question, QuestionData } from '@/types'
 import { db } from '@/services/firebase'
@@ -16,6 +16,12 @@ export const watchQuestions = (
   onError: (error: FirestoreError) => void,
 ): Unsubscribe =>
   onSnapshot(questionsRef(courseId, chapterId), (snapshot) => onData(snapshot.docs.map(toModel)), onError)
+
+/* Read from the server, so that null means removed and not merely unreachable */
+export const fetchQuestion = async (courseId: string, chapterId: string, questionId: string) => {
+  const snapshot = await getDocFromServer(questionRef(courseId, chapterId, questionId))
+  return snapshot.exists() ? toModel(snapshot) : null
+}
 
 export const createQuestion = (courseId: string, chapterId: string, data: QuestionData) =>
   addDoc(questionsRef(courseId, chapterId), data)

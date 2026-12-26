@@ -16,6 +16,8 @@ import { Separator } from '@/components/ui/separator'
 import { useAuthStore } from '@/stores/auth'
 import { useChapterStore } from '@/stores/chapters'
 import { useCourseStore } from '@/stores/courses'
+import { useIncorrectWordStore } from '@/stores/incorrect-words'
+import { countWaiting } from '@/utils/incorrect-words'
 import { normalizeText } from '@/utils/text'
 import type { Chapter } from '@/types'
 
@@ -23,6 +25,7 @@ const { t } = useI18n()
 const authStore = useAuthStore()
 const courseStore = useCourseStore()
 const chapterStore = useChapterStore()
+const incorrectStore = useIncorrectWordStore()
 const route = useRoute()
 const router = useRouter()
 const modal = useTemplateRef<InstanceType<typeof ModalChapter>>('chapterModal')
@@ -33,6 +36,9 @@ const query = computed(() => normalizeText(search.value))
 const visibleChapters = computed(() =>
   chapterStore.sortedChapters.filter((chapter) => normalizeText(chapter.name).includes(query.value)),
 )
+
+/* Words waiting to be practised again */
+const waiting = computed(() => countWaiting(incorrectStore.words, chapterStore.chapters))
 
 const form = reactive({ name: '' })
 const v$ = useVuelidate({ name: { required } }, form)
@@ -65,6 +71,17 @@ function confirmRemove(chapter: Chapter) {
   <aside class="flex min-w-0 flex-col md:sticky md:top-8 md:max-h-[calc(100dvh-8rem)] md:self-start">
     <h1 class="text-xl font-semibold wrap-anywhere">{{ courseStore.currentCourse?.name }}</h1>
     <p class="mt-1 text-sm text-muted-foreground wrap-anywhere">{{ courseStore.currentCourse?.description }}</p>
+
+    <Button
+      v-if="authStore.user"
+      class="mt-4 h-auto min-h-9 shrink-0 whitespace-normal"
+      :variant="route.name === 'incorrect-words' ? 'default' : 'secondary'"
+      :disabled="!waiting"
+      @click="router.push({ name: 'incorrect-words', params: { courseId: route.params.courseId } })"
+    >
+      {{ t('incorrect.practice') }}
+      <span v-if="incorrectStore.loaded && chapterStore.loaded" class="tabular-nums">({{ waiting }})</span>
+    </Button>
 
     <h2 class="mt-6 mb-3 text-sm font-medium">{{ t('chapter.title') }}</h2>
     <form v-if="authStore.isOwner" class="mb-4" @submit.prevent="submit">

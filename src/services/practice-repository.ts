@@ -1,7 +1,20 @@
-import { collection, doc, limit, onSnapshot, orderBy, query, setDoc, Timestamp } from 'firebase/firestore'
-import type { FirestoreError, QueryDocumentSnapshot, Unsubscribe } from 'firebase/firestore'
-import type { HistoryItem, PracticeRecord } from '@/types'
+import {
+  collection,
+  deleteField,
+  doc,
+  getDocFromServer,
+  limit,
+  onSnapshot,
+  orderBy,
+  query,
+  runTransaction,
+  Timestamp,
+  updateDoc,
+} from 'firebase/firestore'
+import type { DocumentSnapshot, FirestoreError, QueryDocumentSnapshot, Unsubscribe } from 'firebase/firestore'
+import type { IncorrectWordMap, PracticeRecord } from '@/types'
 import { db } from '@/services/firebase'
+import { updateIncorrectWords } from '@/utils/incorrect-words'
 
 /* The only place that knows Firestore stores the times as Timestamps */
 type StoredRecord = Omit<PracticeRecord, 'id' | 'startedAt' | 'finishedAt'> & {
@@ -11,41 +24,75 @@ type StoredRecord = Omit<PracticeRecord, 'id' | 'startedAt' | 'finishedAt'> & {
 
 const recordsRef = (userId: string) => collection(db, 'users', userId, 'practiceRecords')
 
-function toModel(snapshot: QueryDocumentSnapshot): HistoryItem {
+const incorrectRef = (userId: string, courseId: string) => doc(db, 'users', userId, 'incorrectWords', courseId)
+
+/* A course without a list yet has no document */
+const toWords = (snapshot: DocumentSnapshot) =>
+  (snapshot.data() as { words: IncorrectWordMap } | undefined)?.words ?? {}
+
+function toModel(snapshot: QueryDocumentSnapshot): PracticeRecord {
   const data = snapshot.data() as StoredRecord
   return {
-    record: {
-      ...data,
-      id: snapshot.id,
-      startedAt: data.startedAt.toMillis(),
-      finishedAt: data.finishedAt.toMillis(),
-    },
-    pending: snapshot.metadata.hasPendingWrites,
+    ...data,
+    id: snapshot.id,
+    startedAt: data.startedAt.toMillis(),
+    finishedAt: data.finishedAt.toMillis(),
   }
 }
 
 export const newRecordId = (userId: string) => doc(recordsRef(userId)).id
 
-/* The id is chosen beforehand, so that saving again writes the same document */
+/* Saves the record and updates the list of incorrect words, both or neither. The id is chosen
+   beforehand: when an earlier attempt did reach the server, nothing is counted a second time.
+   Unlike a plain write, a transaction fails when offline */
 export const saveRecord = (userId: string, { id, startedAt, finishedAt, ...data }: PracticeRecord) => {
   const stored: StoredRecord = {
     ...data,
     startedAt: Timestamp.fromMillis(startedAt),
     finishedAt: Timestamp.fromMillis(finishedAt),
   }
-  return setDoc(doc(recordsRef(userId), id), stored)
+  const recordRef = doc(recordsRef(userId), id)
+  const listRef = incorrectRef(userId, data.courseId)
+
+  return runTransaction(db, async (transaction) => {
+    if ((await transaction.get(recordRef)).exists()) return
+    const words = toWords(await transaction.get(listRef))
+    transaction.set(recordRef, stored)
+    transaction.set(listRef, { words: updateIncorrectWords(words, data.words) })
+  })
 }
 
-/* The newest first. Metadata changes are included, so that `pending` turns false once the server has it */
+/* The newest first */
 export const watchRecords = (
   userId: string,
   count: number,
-  onData: (items: HistoryItem[]) => void,
+  onData: (records: PracticeRecord[]) => void,
   onError: (error: FirestoreError) => void,
 ): Unsubscribe =>
   onSnapshot(
     query(recordsRef(userId), orderBy('finishedAt', 'desc'), limit(count)),
-    { includeMetadataChanges: true },
     (snapshot) => onData(snapshot.docs.map(toModel)),
     onError,
   )
+
+/* Waits for the server before saying that there is no list, which offline it can't know */
+export const watchIncorrectWords = (
+  userId: string,
+  courseId: string,
+  onData: (words: IncorrectWordMap) => void,
+  onError: (error: FirestoreError) => void,
+): Unsubscribe =>
+  onSnapshot(
+    incorrectRef(userId, courseId),
+    { includeMetadataChanges: true },
+    (snapshot) => {
+      if (snapshot.exists() || !snapshot.metadata.fromCache) onData(toWords(snapshot))
+    },
+    onError,
+  )
+
+export const fetchIncorrectWords = async (userId: string, courseId: string) =>
+  toWords(await getDocFromServer(incorrectRef(userId, courseId)))
+
+export const removeIncorrectWords = (userId: string, courseId: string, questionIds: string[]) =>
+  updateDoc(incorrectRef(userId, courseId), Object.fromEntries(questionIds.map((id) => [`words.${id}`, deleteField()])))
