@@ -6,14 +6,17 @@ import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/comp
 import { accentFor } from '@/utils/palette'
 import type { Course } from '@/types'
 
-defineProps<{ course: Course; editable: boolean }>()
+defineProps<{ course: Course; editable: boolean; coverUrl?: string }>()
 defineEmits<{ edit: []; remove: [] }>()
 const { t } = useI18n()
 </script>
 
 <template>
   <Card class="pt-0">
-    <div :class="['h-20', accentFor(course.id)]"></div>
+    <div :class="['h-40', accentFor(course.id)]">
+      <!-- Decorative, so the alt text is empty. The colour stays visible until the picture loads. -->
+      <img v-if="coverUrl" :src="coverUrl" alt="" loading="lazy" class="size-full object-cover" />
+    </div>
     <CardHeader class="flex-1">
       <CardTitle class="text-lg wrap-anywhere">{{ course.name }}</CardTitle>
       <CardDescription class="wrap-anywhere">{{ course.description }}</CardDescription>

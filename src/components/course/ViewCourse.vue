@@ -45,6 +45,7 @@ function confirmRemove(course: Course) {
         :key="course.id"
         :course="course"
         :editable="authStore.isOwner"
+        :cover-url="course.gifId && courseStore.covers[course.gifId]"
         @edit="modal?.open(course)"
         @remove="confirmRemove(course)"
       />
