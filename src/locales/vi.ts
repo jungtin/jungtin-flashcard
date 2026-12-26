@@ -25,6 +25,7 @@ const vi: typeof en = {
     original: 'Từ gốc', learning: 'Từ đang học', new: 'Câu hỏi mới', empty: 'Chưa có câu hỏi',
     emptyHint: 'Thêm từng câu, hoặc dán nhiều câu cùng lúc.',
     bulkLabel: 'Dán hai cột từ bảng tính', bulkHint: 'Mỗi dòng một câu: từ gốc, tab, từ đang học. Dùng được với Excel và',
+    addTarget: 'Thêm từ', removeTarget: 'Bỏ từ',
     preview: 'Xem trước', insert: 'Lưu tất cả', clear: 'Xóa hết',
   },
   practice: {

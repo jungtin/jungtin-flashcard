@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { appendChapter, moveChapter, removeChapter, sortChapters } from '@/utils/chapter-order'
 import { accentFor } from '@/utils/palette'
-import { parseBulk, pickNext, targetsOf } from '@/utils/questions'
+import { draftError, parseBulk, pickNext, targetsOf, toQuestion } from '@/utils/questions'
 import type { Chapter, ChapterPatches } from '@/types'
 
 const list: Chapter[] = [
@@ -54,8 +54,18 @@ describe('questions', () => {
     ])
   })
 
-  it('reads old and new documents as one list of words', () => {
-    expect(targetsOf({ learning: 'b', alternatives: ['c'] })).toEqual(['b', 'c'])
+  it('needs an original and one to five learning words', () => {
+    const words = ['1', '2', '3', '4', '5']
+    expect(draftError({ original: 'a', targets: words })).toBeNull()
+    expect(draftError({ original: 'a', targets: [...words, '6'] })).toBe('tooMany')
+    expect(draftError({ original: 'a', targets: [' '] })).toBe('missing')
+    expect(draftError({ original: ' ', targets: ['b'] })).toBe('missing')
+  })
+
+  it('stores the first word as learning and the rest as alternatives', () => {
+    const data = toQuestion({ original: ' a ', targets: ['', ' b', 'c '] })
+    expect(data).toEqual({ original: 'a', learning: 'b', alternatives: ['c'] })
+    expect(targetsOf(data)).toEqual(['b', 'c'])
     expect(targetsOf({ learning: 'old' })).toEqual(['old'])
   })
 

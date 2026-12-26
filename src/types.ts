@@ -20,6 +20,12 @@ export interface Question {
   alternatives?: string[]
 }
 
+/* A question while it is being typed: `learning` and `alternatives` as one list */
+export interface QuestionDraft {
+  original: string
+  targets: string[]
+}
+
 /* The signed-in Google account */
 export interface AuthUser {
   id: string

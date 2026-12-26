@@ -1,29 +1,55 @@
 <script setup lang="ts">
+import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Trash2 } from '@lucide/vue'
+import UITargetInputs from '@/components/question/UITargetInputs.vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { TableCell, TableRow } from '@/components/ui/table'
+import { cleanTargets, targetsOf, toQuestion } from '@/utils/questions'
 import type { Question, QuestionData } from '@/types'
 
-defineProps<{ question: Question }>()
+const props = defineProps<{ question: Question }>()
 const emit = defineEmits<{ update: [changes: Partial<QuestionData>]; remove: [] }>()
 const { t } = useI18n()
 
-function change(field: keyof QuestionData, event: Event) {
-  emit('update', { [field]: (event.target as HTMLInputElement).value })
+const targets = ref(targetsOf(props.question))
+const same = (a: string[], b: string[]) => JSON.stringify(a) === JSON.stringify(b)
+
+/* Take over changes from the database, without closing an input that is still empty */
+watch(
+  () => targetsOf(props.question),
+  (saved) => {
+    if (!same(cleanTargets(targets.value), saved)) targets.value = saved
+  },
+)
+
+function changeOriginal(event: Event) {
+  emit('update', { original: (event.target as HTMLInputElement).value })
+}
+
+function saveTargets() {
+  const saved = targetsOf(props.question)
+  const next = cleanTargets(targets.value)
+  if (!next.length) {
+    targets.value = saved /* a question needs at least one word */
+    return
+  }
+  if (same(next, saved)) return
+  const { learning, alternatives } = toQuestion({ original: props.question.original, targets: next })
+  emit('update', { learning, alternatives })
 }
 </script>
 
 <template>
   <TableRow>
-    <TableCell>
-      <Input :model-value="question.original" :aria-label="t('question.original')" @change="change('original', $event)" />
+    <TableCell class="align-top">
+      <Input :model-value="question.original" :aria-label="t('question.original')" @change="changeOriginal" />
     </TableCell>
-    <TableCell>
-      <Input :model-value="question.learning" :aria-label="t('question.learning')" @change="change('learning', $event)" />
+    <TableCell class="align-top">
+      <UITargetInputs v-model="targets" @commit="saveTargets" />
     </TableCell>
-    <TableCell>
+    <TableCell class="align-top">
       <Button variant="ghost" size="icon" :aria-label="t('common.remove')" @click="$emit('remove')"><Trash2 /></Button>
     </TableCell>
   </TableRow>

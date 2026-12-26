@@ -22,6 +22,7 @@ const en = {
     original: 'Original', learning: 'Learning', new: 'New question', empty: 'No questions yet',
     emptyHint: 'Add questions one by one, or paste many at once.',
     bulkLabel: 'Paste two columns from a spreadsheet', bulkHint: 'One question per line: original, tab, learning. Works with Excel and',
+    addTarget: 'Add word', removeTarget: 'Remove word',
     preview: 'Preview', insert: 'Save all', clear: 'Clear',
   },
   practice: {
