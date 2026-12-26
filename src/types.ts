@@ -14,18 +14,34 @@ export interface Chapter {
   nextRefId: string | null
 }
 
+/* Part of speech, plus phrases */
+export type WordForm =
+  | 'noun'
+  | 'verb'
+  | 'adjective'
+  | 'adverb'
+  | 'pronoun'
+  | 'preposition'
+  | 'conjunction'
+  | 'interjection'
+  | 'phrasal-verb'
+  | 'phrase'
+
 export interface Question {
   id: string
   original: string
   learning: string
   /* Other accepted words, besides `learning`. Older documents don't have the field */
   alternatives?: string[]
+  /* Required for new questions. Older documents don't have the field */
+  wordForm?: WordForm
 }
 
 /* A question while it is being typed: `learning` and `alternatives` as one list */
 export interface QuestionDraft {
   original: string
   targets: string[]
+  wordForm?: WordForm /* not chosen yet */
 }
 
 /* The signed-in Google account */

@@ -29,11 +29,11 @@ export function usePractice(questions: Readonly<Ref<Question[]>>, { maxStack = 5
 
   const card = computed(() => {
     if (!current.value) return null
-    const { original } = current.value
+    const { original, wordForm } = current.value
     const targets = targetsOf(current.value)
     return reversed.value
-      ? { question: targets.join(' / '), answers: [original] }
-      : { question: original, answers: targets }
+      ? { question: targets.join(' / '), answers: [original], wordForm }
+      : { question: original, answers: targets, wordForm }
   })
 
   function next() {

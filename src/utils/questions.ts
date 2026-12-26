@@ -1,7 +1,21 @@
-import type { QuestionData, QuestionDraft } from '@/types'
+import type { QuestionData, QuestionDraft, WordForm } from '@/types'
 
 /* The most words one question can accept, `learning` included */
 export const MAX_TARGETS = 5
+
+/* In the order the user picks from */
+export const WORD_FORMS: readonly WordForm[] = [
+  'noun',
+  'verb',
+  'adjective',
+  'adverb',
+  'pronoun',
+  'preposition',
+  'conjunction',
+  'interjection',
+  'phrasal-verb',
+  'phrase',
+]
 
 export const targetsOf = ({ learning, alternatives = [] }: Omit<QuestionData, 'original'>) => [
   learning,
@@ -22,16 +36,22 @@ export function duplicateTargets(targets: string[]): Set<number> {
   return repeated
 }
 
-export function draftError({ original, targets }: QuestionDraft): 'missing' | 'tooMany' | 'duplicate' | null {
+export function draftError({
+  original,
+  targets,
+  wordForm,
+}: QuestionDraft): 'missing' | 'tooMany' | 'duplicate' | 'noWordForm' | null {
   const count = cleanTargets(targets).length
   if (!original.trim() || !count) return 'missing'
   if (count > MAX_TARGETS) return 'tooMany'
-  return duplicateTargets(targets).size ? 'duplicate' : null
+  if (duplicateTargets(targets).size) return 'duplicate'
+  return wordForm ? null : 'noWordForm'
 }
 
-export function toQuestion({ original, targets }: QuestionDraft): QuestionData {
+/* Firestore rejects `undefined`, so a question without a word form doesn't get the field */
+export function toQuestion({ original, targets, wordForm }: QuestionDraft): QuestionData {
   const [learning = '', ...alternatives] = cleanTargets(targets)
-  return { original: original.trim(), learning, alternatives }
+  return { original: original.trim(), learning, alternatives, ...(wordForm && { wordForm }) }
 }
 
 /*

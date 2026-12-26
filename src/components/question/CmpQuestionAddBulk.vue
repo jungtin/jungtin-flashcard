@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import { useClipboard } from '@vueuse/core'
 import { Check, Copy } from '@lucide/vue'
 import UITargetInputs from '@/components/question/UITargetInputs.vue'
+import UIWordFormSelect from '@/components/question/UIWordFormSelect.vue'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -12,7 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Textarea } from '@/components/ui/textarea'
 import { useQuestionStore } from '@/stores/questions'
 import { draftError, MAX_TARGETS, parseBulk, toQuestion } from '@/utils/questions'
-import type { QuestionDraft } from '@/types'
+import type { QuestionDraft, WordForm } from '@/types'
 
 const { t } = useI18n()
 const questionStore = useQuestionStore()
@@ -26,6 +27,10 @@ const { copy, copied } = useClipboard({ legacy: true })
 function preview() {
   drafts.value.push(...parseBulk(input.value))
   input.value = ''
+}
+
+function applyToAll(wordForm: WordForm) {
+  drafts.value.forEach((draft) => (draft.wordForm = wordForm))
 }
 
 function clear() {
@@ -68,10 +73,14 @@ async function insert() {
     </div>
     <Button class="justify-self-start" variant="secondary" @click="preview">{{ t('question.preview') }}</Button>
     <template v-if="drafts.length">
+      <div class="w-56 justify-self-end">
+        <UIWordFormSelect :label="t('question.wordFormAll')" @update:model-value="applyToAll" />
+      </div>
       <Table>
         <TableHeader>
           <TableRow>
             <TableHead>{{ t('question.original') }}</TableHead>
+            <TableHead>{{ t('question.wordForm') }}</TableHead>
             <TableHead>{{ t('question.learning') }}</TableHead>
           </TableRow>
         </TableHeader>
@@ -81,15 +90,21 @@ async function insert() {
               <Input v-model="draft.original" :aria-label="t('question.original')" />
             </TableCell>
             <TableCell class="align-top">
+              <UIWordFormSelect v-model="draft.wordForm" />
+            </TableCell>
+            <TableCell class="align-top">
               <UITargetInputs v-model="draft.targets" :invalid="errors[index] === 'missing' || errors[index] === 'tooMany'" />
-              <p v-if="errors[index] && errors[index] !== 'duplicate'" role="alert" class="mt-1 text-sm text-destructive">
+              <p v-if="errors[index] === 'missing' || errors[index] === 'tooMany'" role="alert" class="mt-1 text-sm text-destructive">
                 {{ t(errors[index] === 'tooMany' ? 'question.targetTooMany' : 'question.targetMissing', { max: MAX_TARGETS }) }}
               </p>
             </TableCell>
           </TableRow>
         </TableBody>
       </Table>
-      <div class="flex justify-end gap-2">
+      <div class="flex flex-wrap items-center justify-end gap-2">
+        <p v-if="drafts.some((draft) => !draft.wordForm)" class="text-sm text-muted-foreground">
+          {{ t('question.wordFormAllMissing') }}
+        </p>
         <Button variant="outline" @click="clear">{{ t('question.clear') }}</Button>
         <Button :disabled="!valid" @click="insert">{{ t('question.insert') }}</Button>
       </div>

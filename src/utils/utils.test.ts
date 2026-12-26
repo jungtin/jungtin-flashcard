@@ -62,7 +62,7 @@ describe('questions', () => {
 
   it('accepts up to five learning words', () => {
     const [five, six] = parseBulk('a\t1\t2\t3\t4\t5\nb\t1\t2\t3\t4\t5\t6')
-    expect(draftError(five!)).toBeNull()
+    expect(draftError({ ...five!, wordForm: 'noun' })).toBeNull()
     expect(draftError(six!)).toBe('tooMany')
     expect(draftError({ original: 'a', targets: [' '] })).toBe('missing')
     expect(draftError({ original: ' ', targets: ['b'] })).toBe('missing')
@@ -71,7 +71,7 @@ describe('questions', () => {
   it('rejects a repeated learning word, whatever its case or spacing', () => {
     expect([...duplicateTargets(['Buy', 'get', ' buy ', '', ''])]).toEqual([2])
     expect(draftError({ original: 'mua', targets: ['buy', 'BUY'] })).toBe('duplicate')
-    expect(draftError({ original: 'buy', targets: ['buy'] })).toBeNull()
+    expect(draftError({ original: 'buy', targets: ['buy'], wordForm: 'verb' })).toBeNull()
   })
 
   it('stores the first word as learning and the rest as alternatives', () => {
@@ -79,6 +79,17 @@ describe('questions', () => {
     expect(data).toEqual({ original: 'a', learning: 'b', alternatives: ['c'] })
     expect(targetsOf(data)).toEqual(['b', 'c'])
     expect(targetsOf({ learning: 'old' })).toEqual(['old'])
+  })
+
+  it('requires a word form, which bulk rows start without', () => {
+    const [row] = parseBulk('buy\tmua')
+    expect(draftError(row!)).toBe('noWordForm')
+    expect(draftError({ ...row!, wordForm: 'verb' })).toBeNull()
+  })
+
+  it('stores the word form, and leaves the field out when there is none', () => {
+    expect(toQuestion({ original: 'a', targets: ['b'], wordForm: 'phrasal-verb' }).wordForm).toBe('phrasal-verb')
+    expect(toQuestion({ original: 'a', targets: ['b'], wordForm: undefined })).not.toHaveProperty('wordForm')
   })
 
   it('does not loop forever with one or zero questions', () => {

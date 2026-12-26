@@ -27,7 +27,13 @@ const en = {
     copy: 'Copy example', copied: 'Copied',
     addTarget: 'Add word', removeTarget: 'Remove word',
     targetMissing: 'Fill in the original and at least one learning word', targetTooMany: 'At most {max} learning words', targetDuplicate: 'Learning words must not repeat',
+    wordForm: 'Word form', wordFormPick: 'Choose a word form', wordFormMissing: 'Choose a word form',
+    wordFormAll: 'Apply to all rows', wordFormAllMissing: 'Choose a word form for every row before saving',
     preview: 'Preview', insert: 'Save all', clear: 'Clear',
+  },
+  wordForm: {
+    noun: 'Noun', verb: 'Verb', adjective: 'Adjective', adverb: 'Adverb', pronoun: 'Pronoun', preposition: 'Preposition',
+    conjunction: 'Conjunction', interjection: 'Interjection', 'phrasal-verb': 'Phrasal verb', phrase: 'Idiom / phrase',
   },
   practice: {
     reversed: 'Answer in original', loading: 'Loading...', done: 'All done!', correct: 'Correct!', incorrect: 'Not quite',

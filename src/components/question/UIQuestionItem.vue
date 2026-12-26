@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Trash2 } from '@lucide/vue'
 import UITargetInputs from '@/components/question/UITargetInputs.vue'
+import UIWordFormSelect from '@/components/question/UIWordFormSelect.vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { TableCell, TableRow } from '@/components/ui/table'
@@ -46,6 +47,9 @@ function saveTargets() {
   <TableRow>
     <TableCell class="align-top">
       <Input :model-value="question.original" :aria-label="t('question.original')" @change="changeOriginal" />
+    </TableCell>
+    <TableCell class="align-top">
+      <UIWordFormSelect :model-value="question.wordForm" @update:model-value="$emit('update', { wordForm: $event })" />
     </TableCell>
     <TableCell class="align-top">
       <UITargetInputs v-model="targets" @commit="saveTargets" />
