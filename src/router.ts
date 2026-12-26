@@ -28,7 +28,7 @@ const routes = [
           { name: 'question-listing', path: 'listing', component: CmpQuestionListing },
           { name: 'question-modification', path: 'modification', component: CmpQuestionModification },
           { name: 'question-add-bulk', path: 'add-bulk', component: CmpQuestionAddBulk },
-          { name: 'question-practice', path: 'practice', component: CmpQuestionPractice },
+          { name: 'question-practice', path: 'practice', component: CmpQuestionPractice, props: true },
         ],
       },
     ],

@@ -3,7 +3,6 @@ import { computed, onBeforeUnmount, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { useLastChapter } from '@/composables/use-last-chapter'
 import { useAuthStore } from '@/stores/auth'
 import { useQuestionStore } from '@/stores/questions'
 
@@ -14,7 +13,6 @@ const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const questionStore = useQuestionStore()
-const lastChapter = useLastChapter()
 const current = computed(() => String(route.name))
 const allTabs = [
   { name: 'question-practice', label: 'question.practice' },
@@ -40,15 +38,6 @@ watch(
   { immediate: true },
 )
 
-/* Opening the Practice tab starts a practice, unless there is nothing to practise.
-   `post` runs after the watcher above has cleared the questions of the previous chapter. */
-watch(
-  () => current.value === 'question-practice' && questionStore.questions.length > 0 && props.chapterId,
-  (chapterId) => {
-    if (chapterId) lastChapter.value[props.courseId] = chapterId
-  },
-  { immediate: true, flush: 'post' },
-)
 onBeforeUnmount(questionStore.unsubscribe)
 </script>
 
