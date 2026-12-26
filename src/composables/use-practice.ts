@@ -1,5 +1,5 @@
 import { computed, ref, watch } from 'vue'
-import { pickNext } from '@/utils/questions'
+import { pickNext, targetsOf } from '@/utils/questions'
 import type { Ref } from 'vue'
 import type { Question } from '@/types'
 
@@ -29,10 +29,11 @@ export function usePractice(questions: Readonly<Ref<Question[]>>, { maxStack = 5
 
   const card = computed(() => {
     if (!current.value) return null
-    const { original, learning } = current.value
+    const { original } = current.value
+    const targets = targetsOf(current.value)
     return reversed.value
-      ? { question: learning, answer: original }
-      : { question: original, answer: learning }
+      ? { question: targets.join(' / '), answers: [original] }
+      : { question: original, answers: targets }
   })
 
   function next() {
@@ -45,7 +46,7 @@ export function usePractice(questions: Readonly<Ref<Question[]>>, { maxStack = 5
     if (!card.value || currentId.value === null) return
     if (isCorrect.value !== null) return next()
 
-    isCorrect.value = answer.value === card.value.answer
+    isCorrect.value = card.value.answers.some((accepted) => accepted.trim() === answer.value.trim())
     if (isCorrect.value) {
       scores.value[currentId.value] = (scores.value[currentId.value] ?? 0) + 1
     }

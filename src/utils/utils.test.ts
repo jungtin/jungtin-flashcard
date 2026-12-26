@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { appendChapter, moveChapter, removeChapter, sortChapters } from '@/utils/chapter-order'
 import { accentFor } from '@/utils/palette'
-import { parseBulk, pickNext } from '@/utils/questions'
+import { draftError, duplicateTargets, parseBulk, pickNext, targetsOf, toQuestion } from '@/utils/questions'
 import type { Chapter, ChapterPatches } from '@/types'
 
 const list: Chapter[] = [
@@ -49,9 +49,36 @@ describe('chapter order', () => {
 describe('questions', () => {
   it('parses spreadsheet rows and skips incomplete ones', () => {
     expect(parseBulk('neko\tcat\r\nbad\n\ninu\tdog')).toEqual([
-      { original: 'neko', learning: 'cat' },
-      { original: 'inu', learning: 'dog' },
+      { original: 'neko', targets: ['cat'] },
+      { original: 'inu', targets: ['dog'] },
     ])
+  })
+
+  it('reads every column after the first as a learning word', () => {
+    expect(parseBulk('buy\tmua\t\tsắm \t\r\n\tno original')).toEqual([
+      { original: 'buy', targets: ['mua', 'sắm'] },
+    ])
+  })
+
+  it('accepts up to five learning words', () => {
+    const [five, six] = parseBulk('a\t1\t2\t3\t4\t5\nb\t1\t2\t3\t4\t5\t6')
+    expect(draftError(five!)).toBeNull()
+    expect(draftError(six!)).toBe('tooMany')
+    expect(draftError({ original: 'a', targets: [' '] })).toBe('missing')
+    expect(draftError({ original: ' ', targets: ['b'] })).toBe('missing')
+  })
+
+  it('rejects a repeated learning word, whatever its case or spacing', () => {
+    expect([...duplicateTargets(['Buy', 'get', ' buy ', '', ''])]).toEqual([2])
+    expect(draftError({ original: 'mua', targets: ['buy', 'BUY'] })).toBe('duplicate')
+    expect(draftError({ original: 'buy', targets: ['buy'] })).toBeNull()
+  })
+
+  it('stores the first word as learning and the rest as alternatives', () => {
+    const data = toQuestion({ original: ' a ', targets: ['', ' b', 'c '] })
+    expect(data).toEqual({ original: 'a', learning: 'b', alternatives: ['c'] })
+    expect(targetsOf(data)).toEqual(['b', 'c'])
+    expect(targetsOf({ learning: 'old' })).toEqual(['old'])
   })
 
   it('does not loop forever with one or zero questions', () => {

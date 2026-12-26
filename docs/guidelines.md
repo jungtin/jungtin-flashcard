@@ -83,6 +83,8 @@ Every agent must follow this file when generating or modifying code or documenta
 ## Data
 
 - Firestore path: `courses/{courseId}/chapters/{chapterId}/questions/{questionId}`.
+- A question has `original`, `learning` and `alternatives` (other accepted words). Older
+  documents have no `alternatives`, so read the words with `targetsOf` from `src/utils/questions.ts`.
 - Chapters form a doubly linked list (`prevRefId`, `nextRefId`).
 - Do not change the data structure without approval. `npm run dev` connects to the real database.
 
