@@ -10,6 +10,8 @@ Every agent must follow this file when generating or modifying code or documenta
 - [migration.md](migration.md) explains the current architecture and how it replaced the old one.
 - [design-system.md](design-system.md) covers colours, buttons and fonts. Read it before changing the UI.
 - [authentication.md](authentication.md) explains who can write and where the security rules live.
+- [roadmap.md](roadmap.md) lists the planned features and the decisions behind them. Read it before
+  building one.
 
 ## Naming
 
