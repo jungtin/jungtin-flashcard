@@ -49,8 +49,19 @@ on the device.
 
 ## Brand icon
 
-Two flashcards, plum and persimmon (the flat 2D version). The navbar uses `src/assets/brand-icon.png`
-and the browser tab `public/favicon.ico`. Both are small copies of the large artwork.
+Two flashcards, plum and persimmon. The artwork is in `src/assets/brand/`:
+
+| File                      | Contents                                      |
+| ------------------------- | --------------------------------------------- |
+| `flash-icon-2d.png`       | Flat version on white, 2048 px                |
+| `flash-icon-2d-trans.png` | Flat version, transparent. Start from this one |
+| `flash-icon-3d.png`       | 3D version on a background, 2048 px           |
+| `flash-icon-3d-trans.png` | 3D version, transparent                       |
+| `flash-icon.gif`          | Animation                                     |
+| `brand-icon.png`          | Small copy of the flat version for the navbar |
+
+The browser tab uses `public/favicon.ico`, also made from the flat version. The large files are
+too heavy for the UI: import a resized copy instead.
 
 ## Components
 

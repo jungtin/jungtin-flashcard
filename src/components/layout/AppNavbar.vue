@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import brandIcon from '@/assets/brand-icon.png'
+import brandIcon from '@/assets/brand/brand-icon.png'
 import AuthButton from '@/components/auth/AuthButton.vue'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { locales } from '@/i18n'
