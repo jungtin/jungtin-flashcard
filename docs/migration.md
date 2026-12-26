@@ -52,5 +52,4 @@ Try to answer each one before reading the code.
 
 ## Possible next steps
 
-Lazy-loaded routes (the build warns about one large file),
-and Firebase Authentication with security rules.
+Lazy-loaded routes (the build warns about one large file).
