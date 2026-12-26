@@ -7,7 +7,7 @@ holds everything a new session needs to know. Read [guidelines.md](guidelines.md
 
 | PR | Scope                                       | Depends on | Wave | Status  |
 | -- | ------------------------------------------- | ---------- | ---- | ------- |
-| 1  | [Chapter list](#pr-1-chapter-list)           | -          | 1    | Planned |
+| 1  | [Chapter list](#pr-1-chapter-list)           | -          | 1    | Done    |
 | 2  | [Practice core](#pr-2-practice-core)         | 1, 3       | 2    | Planned |
 | 3  | [Word form](#pr-3-word-form)                 | -          | 1    | Done    |
 | 4  | [Practice records](#pr-4-practice-records)   | 2, 3       | 3    | Planned |

@@ -1,14 +1,19 @@
 <script setup lang="ts">
 import { onBeforeUnmount, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
 import CmpChapterList from '@/components/chapter/CmpChapterList.vue'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
+import { useLastChapter } from '@/composables/use-last-chapter'
 import { useChapterStore } from '@/stores/chapters'
 import { useCourseStore } from '@/stores/courses'
 
 const props = defineProps<{ courseId: string }>()
 
 const { t } = useI18n()
+const route = useRoute()
+const router = useRouter()
+const lastChapter = useLastChapter()
 const courseStore = useCourseStore()
 const chapterStore = useChapterStore()
 
@@ -17,6 +22,17 @@ watch(
   (courseId) => {
     courseStore.open(courseId)
     chapterStore.subscribe(courseId)
+  },
+  { immediate: true },
+)
+
+/* Without a chapter in the address, continue with the last played one if it still exists */
+watch(
+  [() => route.name, () => chapterStore.loaded],
+  ([name, loaded]) => {
+    const chapterId = lastChapter.value[props.courseId]
+    if (name !== 'course-detail' || !loaded || !chapterStore.chapters.some(({ id }) => id === chapterId)) return
+    router.replace({ name: 'question-listing', params: { courseId: props.courseId, chapterId } })
   },
   { immediate: true },
 )

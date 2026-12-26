@@ -14,6 +14,7 @@ const en = {
   chapter: {
     title: 'Chapters', placeholder: 'New chapter name', updateTitle: 'Update chapter', name: 'Name',
     empty: 'No chapters yet', pick: 'Pick a chapter', pickHint: 'Choose a chapter from the list to see its questions.',
+    search: 'Search chapters', searchPlaceholder: 'Search...', results: '{count} result | {count} results', noMatch: 'No chapters match your search',
     moveUp: 'Move up', moveDown: 'Move down',
     removeTitle: 'Remove "{name}"?', removeHint: 'The chapter will no longer be available. This cannot be undone.',
   },
