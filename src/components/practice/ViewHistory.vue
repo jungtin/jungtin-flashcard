@@ -2,7 +2,6 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import UIPracticeResult from '@/components/practice/UIPracticeResult.vue'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogDescription, DialogHeader, DialogScrollContent, DialogTitle } from '@/components/ui/dialog'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
@@ -19,7 +18,7 @@ const recordStore = usePracticeRecordStore()
 
 const openId = ref<string | null>(null)
 /* Looked up every time, so that the details close when the record leaves the screen */
-const opened = computed(() => recordStore.history.find(({ record }) => record.id === openId.value)?.record)
+const opened = computed(() => recordStore.history.find(({ id }) => id === openId.value))
 
 /* Not during setup: the previous page unsubscribes from the courses after that */
 onMounted(courseStore.subscribe)
@@ -93,7 +92,7 @@ const failedSaves = computed(() => recordStore.saves.filter(({ status }) => stat
       </Empty>
       <template v-else>
         <ul class="divide-y rounded-lg border">
-          <li v-for="{ record, pending } in recordStore.history" :key="record.id" class="flex flex-wrap items-center gap-x-8 gap-y-2 p-4 text-sm">
+          <li v-for="record in recordStore.history" :key="record.id" class="flex flex-wrap items-center gap-x-8 gap-y-2 p-4 text-sm">
             <div class="min-w-0 flex-1 basis-60 wrap-break-word">
               <p class="font-medium">{{ courseName(record) }}</p>
               <p class="text-muted-foreground">{{ chapterName(record) }}</p>
@@ -107,7 +106,6 @@ const failedSaves = computed(() => recordStore.saves.filter(({ status }) => stat
               <dd>{{ formatDuration(record.durationMs) }}</dd>
             </dl>
             <div class="ml-auto flex items-center gap-2">
-              <Badge v-if="pending" variant="secondary">{{ t('history.pending') }}</Badge>
               <Button variant="outline" size="sm" @click="openId = record.id">{{ t('history.details') }}</Button>
             </div>
           </li>

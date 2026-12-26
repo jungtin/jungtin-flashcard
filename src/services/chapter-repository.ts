@@ -1,4 +1,4 @@
-import { collection, doc, getDocs, onSnapshot, updateDoc, writeBatch } from 'firebase/firestore'
+import { collection, doc, getDocs, getDocsFromServer, onSnapshot, updateDoc, writeBatch } from 'firebase/firestore'
 import type { DocumentSnapshot, FirestoreError, Unsubscribe } from 'firebase/firestore'
 import type { Chapter, ChapterChanges, ChapterData } from '@/types'
 import { db } from '@/services/firebase'
@@ -16,6 +16,10 @@ export const watchChapters = (
 
 /* Read once, for places that only need the names */
 export const fetchChapters = async (courseId: string) => (await getDocs(chaptersRef(courseId))).docs.map(toModel)
+
+/* For deciding what was removed, which the cache can't tell */
+export const fetchChaptersFromServer = async (courseId: string) =>
+  (await getDocsFromServer(chaptersRef(courseId))).docs.map(toModel)
 
 export const newChapterId = (courseId: string) => doc(chaptersRef(courseId)).id
 

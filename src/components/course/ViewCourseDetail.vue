@@ -5,8 +5,10 @@ import { useRoute, useRouter } from 'vue-router'
 import CmpChapterList from '@/components/chapter/CmpChapterList.vue'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { useLastChapter } from '@/composables/use-last-chapter'
+import { useAuthStore } from '@/stores/auth'
 import { useChapterStore } from '@/stores/chapters'
 import { useCourseStore } from '@/stores/courses'
+import { useIncorrectWordStore } from '@/stores/incorrect-words'
 
 const props = defineProps<{ courseId: string }>()
 
@@ -16,6 +18,8 @@ const router = useRouter()
 const lastChapter = useLastChapter()
 const courseStore = useCourseStore()
 const chapterStore = useChapterStore()
+const authStore = useAuthStore()
+const incorrectStore = useIncorrectWordStore()
 
 watch(
   () => props.courseId,
@@ -23,6 +27,12 @@ watch(
     courseStore.open(courseId)
     chapterStore.subscribe(courseId)
   },
+  { immediate: true },
+)
+
+watch(
+  [() => props.courseId, () => authStore.user?.id],
+  ([courseId]) => incorrectStore.subscribe(courseId),
   { immediate: true },
 )
 
@@ -40,6 +50,7 @@ watch(
 onBeforeUnmount(() => {
   courseStore.close()
   chapterStore.unsubscribe()
+  incorrectStore.unsubscribe()
 })
 </script>
 

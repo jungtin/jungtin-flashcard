@@ -9,6 +9,7 @@ import CmpQuestionListing from '@/components/question/CmpQuestionListing.vue'
 import CmpQuestionModification from '@/components/question/CmpQuestionModification.vue'
 import CmpQuestionAddBulk from '@/components/question/CmpQuestionAddBulk.vue'
 import CmpQuestionPractice from '@/components/question/CmpQuestionPractice.vue'
+import CmpIncorrectPractice from '@/components/practice/CmpIncorrectPractice.vue'
 
 const routes = [
   { name: 'home', path: '/', redirect: { name: 'courses' } },
@@ -20,6 +21,7 @@ const routes = [
     component: ViewCourseDetail,
     props: true,
     children: [
+      { name: 'incorrect-words', path: 'incorrect-words', component: CmpIncorrectPractice, props: true },
       {
         name: 'chapter-detail',
         path: 'chapters/:chapterId',

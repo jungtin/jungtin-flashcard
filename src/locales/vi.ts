@@ -48,12 +48,17 @@ const vi: typeof en = {
     totalTime: 'Tổng thời gian', timeLeft: 'Số giây còn lại', timeUp: 'Hết giờ',
     streak: 'Số câu đúng liên tiếp',
   },
+  incorrect: {
+    practice: 'Luyện từ hay sai', loading: 'Đang tải...', loadFailed: 'Không tải được các từ hay sai.',
+    signIn: 'Đăng nhập để luyện các từ bạn hay sai.', empty: 'Không có từ hay sai',
+    emptyHint: 'Những từ bạn trả lời đúng dưới {percent}% sẽ hiện ở đây.',
+  },
   history: {
     title: 'Lịch sử luyện tập', nav: 'Lịch sử', empty: 'Chưa có lần luyện tập nào', emptyHint: 'Hoàn thành một lần luyện tập, kết quả sẽ hiện ở đây.',
     signIn: 'Đăng nhập để lưu lịch sử luyện tập.', loading: 'Đang tải...', loadFailed: 'Không tải được lịch sử.',
     more: 'Tải thêm', details: 'Chi tiết', course: 'Khóa học', chapter: 'Chương', started: 'Bắt đầu', finished: 'Kết thúc',
     deletedCourse: 'Khóa học đã xóa', deletedChapter: 'Chương đã xóa', incorrectWords: 'Từ hay sai',
-    pending: 'Đang lưu...', unsaved: 'Chưa lưu được',
+    unsaved: 'Chưa lưu được',
   },
   result: {
     word: 'Từ', seen: 'Số lần hỏi', missed: 'Số lần sai', wrongAnswers: 'Câu trả lời sai', noAnswer: '(bỏ trống)',

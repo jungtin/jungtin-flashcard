@@ -77,11 +77,9 @@ export interface PracticeRecord extends PracticeResult {
   chapterId: string | null
 }
 
-/* A record in the history. `pending` until the server has it */
-export interface HistoryItem {
-  record: PracticeRecord
-  pending: boolean
-}
+/* The words of a course that a user still gets wrong, by question id. The counts are halved
+   at every practice of the word, so they are not whole numbers */
+export type IncorrectWordMap = Record<string, { chapterId: string; seen: number; correct: number }>
 
 /* A question while it is being typed: `learning` and `alternatives` as one list */
 export interface QuestionDraft {

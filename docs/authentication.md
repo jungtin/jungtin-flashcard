@@ -10,7 +10,7 @@ can also read and write their own data under `users/{uid}`, and nobody else's.
 - `VITE_OWNER_UID` tells the app who the owner is, so it can hide the edit buttons and tabs from
   everyone else. Use `useAuthStore().isOwner` for every new control that writes.
 - Any Google account can sign in. Without the owner's UID it can't change courses, but it keeps its
-  own practice records. Visitors can practise, and nothing is saved.
+  own practice records and incorrect words. Visitors can practise, and nothing is saved.
 - Practice records are calculated in the browser, so a user can tamper with their own. The UI says
   they are for reference only.
 

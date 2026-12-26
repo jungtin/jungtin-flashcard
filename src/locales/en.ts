@@ -45,12 +45,17 @@ const en = {
     totalTime: 'Total time', timeLeft: 'Seconds left', timeUp: 'Time is up',
     streak: 'Correct answers in a row',
   },
+  incorrect: {
+    practice: 'Practice incorrect words', loading: 'Loading...', loadFailed: 'Your incorrect words could not be loaded.',
+    signIn: 'Sign in to practise the words you get wrong.', empty: 'No incorrect words',
+    emptyHint: 'Words you answer correctly less than {percent}% of the time show up here.',
+  },
   history: {
     title: 'Practice history', nav: 'History', empty: 'No practices yet', emptyHint: 'Finish a practice and it shows up here.',
     signIn: 'Sign in to keep a history of your practices.', loading: 'Loading...', loadFailed: 'The history could not be loaded.',
     more: 'Load more', details: 'Details', course: 'Course', chapter: 'Chapter', started: 'Started', finished: 'Finished',
     deletedCourse: 'Deleted course', deletedChapter: 'Deleted chapter', incorrectWords: 'Incorrect words',
-    pending: 'Saving...', unsaved: 'Not saved yet',
+    unsaved: 'Not saved yet',
   },
   result: {
     word: 'Word', seen: 'Asked', missed: 'Missed', wrongAnswers: 'Wrong answers', noAnswer: '(no answer)',
