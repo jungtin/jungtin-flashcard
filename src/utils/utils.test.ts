@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { appendChapter, moveChapter, removeChapter, sortChapters } from '@/utils/chapter-order'
 import { accentFor } from '@/utils/palette'
-import { parseBulk, pickNext } from '@/utils/questions'
+import { parseBulk, pickNext, targetsOf } from '@/utils/questions'
 import type { Chapter, ChapterPatches } from '@/types'
 
 const list: Chapter[] = [
@@ -52,6 +52,11 @@ describe('questions', () => {
       { original: 'neko', learning: 'cat' },
       { original: 'inu', learning: 'dog' },
     ])
+  })
+
+  it('reads old and new documents as one list of words', () => {
+    expect(targetsOf({ learning: 'b', alternatives: ['c'] })).toEqual(['b', 'c'])
+    expect(targetsOf({ learning: 'old' })).toEqual(['old'])
   })
 
   it('does not loop forever with one or zero questions', () => {

@@ -12,6 +12,7 @@ import { Switch } from '@/components/ui/switch'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { usePractice } from '@/composables/use-practice'
 import { useQuestionStore } from '@/stores/questions'
+import { targetsOf } from '@/utils/questions'
 
 const { t } = useI18n()
 const questionStore = useQuestionStore()
@@ -54,7 +55,7 @@ function onKey(event: KeyboardEvent, action: () => void) {
         <p class="flex items-center gap-2 text-xl font-medium">
           <component :is="isCorrect ? Check : X" /> {{ t(isCorrect ? 'practice.correct' : 'practice.incorrect') }}
         </p>
-        <p class="text-4xl font-semibold wrap-anywhere sm:text-5xl">{{ card.answer }}</p>
+        <p class="text-4xl font-semibold wrap-anywhere sm:text-5xl">{{ card.answers.join(' / ') }}</p>
       </template>
     </Card>
 
@@ -85,7 +86,7 @@ function onKey(event: KeyboardEvent, action: () => void) {
       </TableHeader>
       <TableBody>
         <TableRow v-for="question in remaining" :key="question.id">
-          <TableCell class="whitespace-normal wrap-anywhere">{{ reversed ? question.learning : question.original }}</TableCell>
+          <TableCell class="whitespace-normal wrap-anywhere">{{ reversed ? targetsOf(question).join(' / ') : question.original }}</TableCell>
           <TableCell class="text-right tabular-nums">{{ question.answeredNumber }}/{{ maxStack }}</TableCell>
         </TableRow>
       </TableBody>

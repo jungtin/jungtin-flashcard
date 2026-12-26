@@ -16,6 +16,8 @@ export interface Question {
   id: string
   original: string
   learning: string
+  /* Other accepted words, besides `learning`. Older documents don't have the field */
+  alternatives?: string[]
 }
 
 /* The signed-in Google account */

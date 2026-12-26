@@ -8,6 +8,11 @@ export function parseBulk(text: string): QuestionData[] {
     .flatMap(([original, learning]) => (original && learning ? [{ original, learning }] : []))
 }
 
+export const targetsOf = ({ learning, alternatives = [] }: Omit<QuestionData, 'original'>) => [
+  learning,
+  ...alternatives,
+]
+
 /* A random question, avoiding the current one when there is another choice */
 export function pickNext<T extends { id: string | number }>(
   questions: T[],
