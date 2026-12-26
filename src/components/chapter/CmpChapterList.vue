@@ -11,11 +11,13 @@ import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { useAuthStore } from '@/stores/auth'
 import { useChapterStore } from '@/stores/chapters'
 import { useCourseStore } from '@/stores/courses'
 import type { Chapter } from '@/types'
 
 const { t } = useI18n()
+const authStore = useAuthStore()
 const courseStore = useCourseStore()
 const chapterStore = useChapterStore()
 const route = useRoute()
@@ -55,7 +57,7 @@ function confirmRemove(chapter: Chapter) {
     <p class="mt-1 text-sm text-muted-foreground wrap-anywhere">{{ courseStore.currentCourse?.description }}</p>
 
     <h2 class="mt-6 mb-3 text-sm font-medium">{{ t('chapter.title') }}</h2>
-    <form class="mb-4" @submit.prevent="submit">
+    <form v-if="authStore.isOwner" class="mb-4" @submit.prevent="submit">
       <Field :data-invalid="v$.name.$error">
         <div class="flex gap-2">
           <Input
@@ -77,6 +79,7 @@ function confirmRemove(chapter: Chapter) {
         v-for="chapter in chapterStore.sortedChapters"
         :key="chapter.id"
         :chapter="chapter"
+        :editable="authStore.isOwner"
         @edit="modal?.open(chapter)"
         @remove="confirmRemove(chapter)"
         @move="chapterStore.move(chapter.id, $event)"
