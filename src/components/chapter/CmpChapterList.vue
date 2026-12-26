@@ -4,13 +4,15 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { useVuelidate } from '@vuelidate/core'
 import { required } from '@vuelidate/validators'
-import { Plus } from '@lucide/vue'
+import { Plus, Search } from '@lucide/vue'
 import ModalChapter from '@/components/chapter/ModalChapter.vue'
 import UIChapterItem from '@/components/chapter/UIChapterItem.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
+import { Separator } from '@/components/ui/separator'
 import { useAuthStore } from '@/stores/auth'
 import { useChapterStore } from '@/stores/chapters'
 import { useCourseStore } from '@/stores/courses'
@@ -79,17 +81,15 @@ function confirmRemove(chapter: Chapter) {
         <FieldError v-if="v$.name.$error">{{ t('common.required') }}</FieldError>
       </Field>
     </form>
+    <Separator v-if="authStore.isOwner" class="mb-4" />
     <p v-if="chapterStore.loaded && !chapterStore.chapters.length" class="text-sm text-muted-foreground">
       {{ t('chapter.empty') }}
     </p>
-    <Input
-      v-if="chapterStore.chapters.length"
-      v-model="search"
-      class="mb-3 shrink-0"
-      type="search"
-      :aria-label="t('chapter.search')"
-      :placeholder="t('chapter.search')"
-    />
+    <InputGroup v-if="chapterStore.chapters.length" class="mb-3 shrink-0">
+      <InputGroupInput v-model="search" :aria-label="t('chapter.search')" :placeholder="t('chapter.searchPlaceholder')" />
+      <InputGroupAddon><Search /></InputGroupAddon>
+      <InputGroupAddon align="inline-end" aria-live="polite">{{ t('chapter.results', visibleChapters.length) }}</InputGroupAddon>
+    </InputGroup>
     <p v-if="chapterStore.chapters.length && !visibleChapters.length" class="text-sm text-muted-foreground">
       {{ t('chapter.noMatch') }}
     </p>
