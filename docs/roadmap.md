@@ -12,7 +12,7 @@ holds everything a new session needs to know. Read [guidelines.md](guidelines.md
 | 3  | [Word form](#pr-3-word-form)                 | -          | 1    | Done    |
 | 4  | [Practice records](#pr-4-practice-records)   | 2, 3       | 3    | Done    |
 | 5  | [Incorrect words](#pr-5-incorrect-words)     | 4          | 4    | Planned |
-| 6  | [Correct streak](#pr-6-correct-streak)       | 2          | 3    | Planned |
+| 6  | [Correct streak](#pr-6-correct-streak)       | 2          | 3    | Done    |
 
 PRs in the same wave can run in parallel. Start a wave only after the previous one is merged.
 The numbers are not ticket numbers: ask the owner for the `FLASH-xx` of each pull request.
@@ -128,7 +128,7 @@ locales.
 Settings dialog, shown before every practice:
 
 - Correct answers needed per word. Default 3; the app uses 5 today.
-- Seconds per word. Default 5.
+- Seconds per word. Default 10.
 - Direction, replacing the current switch. It can't change during a practice.
 
 Timers:
@@ -223,9 +223,11 @@ Files: `practice-repository.ts`, its store, `src/utils/`, `ViewCourseDetail.vue`
 ## PR 6: Correct streak
 
 - Count consecutive correct answers. An incorrect answer, a timeout or a skip resets the count to 0.
-- From 10 on, show the number. It bounces and grows with every correct answer, up to its largest size at 50.
-- From 10 on, a flame burns at the text cursor in the answer input. It flares up when `Enter` gives a
-  correct answer, in the style of the kill effects in the game CrossFire.
+- Show the number from the first correct answer. It bounces and grows with every correct answer, up to its
+  largest size at 50.
+- Every correct answer given with `Enter` sets off an effect below the input: emoji such as 🎉 🎁 🔥 below a
+  streak of 10, and from 10 on a medal in the style of the kill effects in the game CrossFire.
+- From 5 on, a flame burns at the text cursor in the answer input and flares up with the effect.
 - With `prefers-reduced-motion`, show only the number, without bouncing or flames.
 - Effects must never cover the word, block typing or delay the next card.
 

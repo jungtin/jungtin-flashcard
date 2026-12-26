@@ -3,7 +3,7 @@ import { targetsOf } from '@/utils/questions'
 import { normalizeText } from '@/utils/text'
 import type { PracticeQuestion, PracticeSettings, PracticeWord, Question } from '@/types'
 
-export const DEFAULT_SETTINGS: PracticeSettings = { matchCount: 3, secondsPerWord: 5, reversed: false }
+export const DEFAULT_SETTINGS: PracticeSettings = { matchCount: 3, secondsPerWord: 10, reversed: false }
 
 export const SETTING_LIMITS = {
   matchCount: { min: 1, max: 20 },

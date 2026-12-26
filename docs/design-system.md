@@ -17,6 +17,9 @@ The article gives no hex values, so these are our own reading of them.
 | `persimmon`  | `#f0562b` | Progress                                       |
 | `wasabi`     | `#d3e04a` | Course covers only                             |
 
+The correct streak has two tokens of its own, used only for its flame and sparks: `flame`
+(`persimmon`) and `flame-core` (`#ffd45c`, a warm yellow). They are decoration, never a status.
+
 - Each word form has its own colour, set in `UIWordFormBadge.vue` from Tailwind's light shades. These
   are the only colours outside the five above. Keep red and green out of them.
 - Correct is green (`success`), wrong is red (`destructive`). Always add an icon or text too,
@@ -43,6 +46,22 @@ Icon-only buttons need an `aria-label`.
 
 Geist, bundled with the app, covers English and Vietnamese. Japanese uses the fonts installed
 on the device.
+
+## Brand icon
+
+Two flashcards, plum and persimmon. The artwork is in `src/assets/brand/`:
+
+| File                      | Contents                                      |
+| ------------------------- | --------------------------------------------- |
+| `flash-icon-2d.png`       | Flat version on white, 2048 px                |
+| `flash-icon-2d-trans.png` | Flat version, transparent. Start from this one |
+| `flash-icon-3d.png`       | 3D version on a background, 2048 px           |
+| `flash-icon-3d-trans.png` | 3D version, transparent                       |
+| `flash-icon.gif`          | Animation                                     |
+| `brand-icon.png`          | Small copy of the flat version for the navbar |
+
+The browser tab uses `public/favicon.ico`, also made from the flat version. The large files are
+too heavy for the UI: import a resized copy instead.
 
 ## Components
 

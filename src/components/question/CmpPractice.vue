@@ -4,6 +4,9 @@ import { useI18n } from 'vue-i18n'
 import { Check, Timer, X } from '@lucide/vue'
 import CmpPracticeSettings from '@/components/question/CmpPracticeSettings.vue'
 import CmpQuestionEmpty from '@/components/question/CmpQuestionEmpty.vue'
+import UIStreakBurst from '@/components/question/UIStreakBurst.vue'
+import UIStreakCount from '@/components/question/UIStreakCount.vue'
+import UIStreakFlame from '@/components/question/UIStreakFlame.vue'
 import UIWordFormBadge from '@/components/question/UIWordFormBadge.vue'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -11,9 +14,11 @@ import { Input } from '@/components/ui/input'
 import { Kbd } from '@/components/ui/kbd'
 import { Progress } from '@/components/ui/progress'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { useCaretPosition } from '@/composables/use-caret-position'
 import { usePractice } from '@/composables/use-practice'
 import { DEFAULT_SETTINGS, formatDuration } from '@/utils/practice'
 import { targetsOf } from '@/utils/questions'
+import { FLAME_FROM } from '@/utils/streak'
 import type { PracticeQuestion, PracticeResult, PracticeSettings } from '@/types'
 
 /* The game itself. It knows nothing about where the questions come from */
@@ -51,9 +56,27 @@ const {
   skip,
   start,
   stop,
+  streak,
   submit,
   timedOut,
 } = usePractice({ readAnswer })
+
+const { x: caretLeft, focused: answerFocused } = useCaretPosition(
+  () => inputElement(),
+  () => answer.value,
+)
+/* The effect of the last correct Enter, until its animation ends */
+const burst = ref<{ id: number; streak: number } | null>(null)
+let bursts = 0
+
+/* Only an Enter that answers correctly sets off the effect, not the countdown */
+function enter() {
+  const answering = isCorrect.value === null
+  submit()
+  if (answering && isCorrect.value) {
+    burst.value = { id: ++bursts, streak: streak.value }
+  }
+}
 
 const settingsOpen = ref(false)
 const reversed = computed(() => settings.value?.reversed ?? false)
@@ -74,6 +97,7 @@ onBeforeUnmount(stop)
 
 function begin(chosen: PracticeSettings) {
   if (!props.questions.length) return
+  burst.value = null
   start(props.questions, chosen)
   emit('start')
 }
@@ -115,7 +139,8 @@ function onKey(event: KeyboardEvent, action: () => void) {
     </template>
 
     <div v-else class="grid gap-4">
-      <div class="flex items-center justify-between text-sm tabular-nums">
+      <!-- tall enough for the streak at its largest, so that nothing moves when it appears -->
+      <div class="relative flex h-14 items-center justify-between text-sm tabular-nums">
         <span class="flex items-center gap-1.5">
           <Timer class="size-4" aria-hidden="true" />
           <span class="sr-only">{{ t('practice.totalTime') }}</span>
@@ -125,6 +150,9 @@ function onKey(event: KeyboardEvent, action: () => void) {
           <span class="sr-only">{{ t('practice.timeLeft') }}</span>
           {{ secondsLeft }}
         </span>
+        <div v-if="card" class="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <UIStreakCount :streak="streak" />
+        </div>
       </div>
 
       <div class="flex items-center gap-4">
@@ -158,19 +186,28 @@ function onKey(event: KeyboardEvent, action: () => void) {
 
       <template v-if="card">
         <!-- read-only while the answer shows, so that nothing typed flows into the next word -->
-        <Input
-          ref="input"
-          v-model="answer"
-          class="h-11"
-          autocomplete="off"
-          :readonly="isCorrect !== null"
-          :aria-label="t('practice.placeholder')"
-          :placeholder="t('practice.placeholder')"
-          @compositionstart="composing = true"
-          @compositionend="composing = false"
-          @keydown.enter.exact="onKey($event, submit)"
-          @keydown.esc.exact="onKey($event, skip)"
-        />
+        <div class="relative">
+          <Input
+            ref="input"
+            v-model="answer"
+            class="h-11"
+            autocomplete="off"
+            :readonly="isCorrect !== null"
+            :aria-label="t('practice.placeholder')"
+            :placeholder="t('practice.placeholder')"
+            @compositionstart="composing = true"
+            @compositionend="composing = false"
+            @keydown.enter.exact="onKey($event, enter)"
+            @keydown.esc.exact="onKey($event, skip)"
+          />
+          <UIStreakFlame
+            v-if="streak >= FLAME_FROM && answerFocused"
+            class="bottom-[calc(100%-12px)]"
+            :style="{ left: `${caretLeft}px` }"
+            :flare="burst?.id ?? 0"
+          />
+          <UIStreakBurst v-if="burst" :key="burst.id" :streak="burst.streak" @done="burst = null" />
+        </div>
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
           <span><Kbd>Enter</Kbd> {{ t(isCorrect === null ? 'practice.check' : 'practice.next') }}</span>
           <span v-if="isCorrect === null"><Kbd>Esc</Kbd> {{ t('practice.skip') }}</span>

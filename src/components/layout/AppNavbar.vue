@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import brandIcon from '@/assets/brand/brand-icon.png'
 import AuthButton from '@/components/auth/AuthButton.vue'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { locales } from '@/i18n'
@@ -18,7 +19,11 @@ function setLocale(value: unknown) {
 <template>
   <header class="border-b">
     <nav class="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 whitespace-nowrap sm:gap-6">
-      <router-link class="font-semibold text-primary" to="/">{{ t('nav.home') }}</router-link>
+      <router-link class="flex items-center gap-2 font-semibold text-primary" to="/">
+        <!-- decorative: the name beside it says the same -->
+        <img :src="brandIcon" alt="" class="size-7" />
+        {{ t('nav.home') }}
+      </router-link>
       <router-link
         class="text-sm text-muted-foreground hover:text-foreground"
         active-class="font-medium text-foreground"

@@ -43,6 +43,7 @@ const en = {
     settings: 'Practice settings', matchCount: 'Correct answers needed per word', secondsPerWord: 'Seconds per word',
     range: 'Enter a whole number from {min} to {max}', start: 'Start practice', again: 'Practise again',
     totalTime: 'Total time', timeLeft: 'Seconds left', timeUp: 'Time is up',
+    streak: 'Correct answers in a row',
   },
   history: {
     title: 'Practice history', nav: 'History', empty: 'No practices yet', emptyHint: 'Finish a practice and it shows up here.',
