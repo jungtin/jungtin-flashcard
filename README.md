@@ -11,6 +11,7 @@ A mini project to practise what I learned in a Udemy course.
 ## Features
 
 - Manage courses (add, edit, delete). A course has many chapters.
+- Each new course gets a cover picture from GIPHY, based on its name.
 - Manage chapters (add, edit, delete, reorder). A chapter has many questions or keywords.
 - Manage questions and keywords (add, edit, delete), each with up to five accepted answers.
 - Practise them as flashcards.
