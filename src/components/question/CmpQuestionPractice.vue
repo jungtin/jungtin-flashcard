@@ -1,89 +1,94 @@
 <script setup lang="ts">
-import { toRef } from 'vue'
+import { computed, toRef } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Check, X } from '@lucide/vue'
+import CmpQuestionEmpty from '@/components/question/CmpQuestionEmpty.vue'
+import { Card } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Kbd } from '@/components/ui/kbd'
+import { Label } from '@/components/ui/label'
+import { Progress } from '@/components/ui/progress'
+import { Switch } from '@/components/ui/switch'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { usePractice } from '@/composables/use-practice'
 import { useQuestionStore } from '@/stores/questions'
 
+const { t } = useI18n()
 const questionStore = useQuestionStore()
-const { answer, card, isCorrect, maxStack, next, remaining, reversed, submit } = usePractice(
+const { answer, card, isCorrect, maxStack, next, progress, remaining, reversed, submit } = usePractice(
   toRef(() => questionStore.questions),
 )
+
+const cardColor = computed(() => {
+  if (isCorrect.value === null) return 'bg-primary text-primary-foreground'
+  return isCorrect.value ? 'bg-success text-success-foreground' : 'bg-destructive text-white'
+})
+
+/* While typing Japanese, Enter and Esc belong to the keyboard's word picker */
+function onKey(event: KeyboardEvent, action: () => void) {
+  if (!event.isComposing) action()
+}
 </script>
 
 <template>
-  <div class="text-white mt-3">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <h2>Practice</h2>
-      <div class="form-check form-switch">
-        <input id="switch" v-model="reversed" type="checkbox" class="form-check-input">
-        <label class="form-check-label" for="switch">Answer in Original</label>
+  <p v-if="!questionStore.loaded" class="text-muted-foreground">{{ t('practice.loading') }}</p>
+  <CmpQuestionEmpty v-else-if="!questionStore.questions.length" />
+  <div v-else class="grid gap-4">
+    <div class="flex items-center gap-4">
+      <Progress
+        class="h-2 [&_[data-slot=progress-indicator]]:bg-persimmon"
+        :model-value="progress"
+        :aria-label="t('practice.progress')"
+      />
+      <span class="text-sm tabular-nums">{{ progress }}%</span>
+    </div>
+
+    <Card
+      id="flashcard"
+      aria-live="polite"
+      :class="['min-h-72 items-center justify-center px-6 text-center transition-colors', cardColor]"
+    >
+      <p v-if="!card" class="text-3xl font-semibold">{{ t('practice.done') }}</p>
+      <p v-else-if="isCorrect === null" class="text-4xl font-semibold wrap-anywhere sm:text-5xl">{{ card.question }}</p>
+      <template v-else>
+        <p class="flex items-center gap-2 text-xl font-medium">
+          <component :is="isCorrect ? Check : X" /> {{ t(isCorrect ? 'practice.correct' : 'practice.incorrect') }}
+        </p>
+        <p class="text-4xl font-semibold wrap-anywhere sm:text-5xl">{{ card.answer }}</p>
+      </template>
+    </Card>
+
+    <Input
+      v-model="answer"
+      class="h-11"
+      :aria-label="t('practice.placeholder')"
+      :placeholder="t('practice.placeholder')"
+      @keydown.enter.exact="onKey($event, submit)"
+      @keydown.esc.exact="onKey($event, next)"
+    />
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+      <span><Kbd>Enter</Kbd> {{ t(isCorrect === null ? 'practice.check' : 'practice.next') }}</span>
+      <span><Kbd>Esc</Kbd> {{ t('practice.skip') }}</span>
+      <div class="flex items-center gap-2 sm:ml-auto">
+        <Switch id="reversed" v-model="reversed" />
+        <Label for="reversed">{{ t('practice.reversed') }}</Label>
       </div>
     </div>
 
-    <div id="flashcard" :class="{ notify: isCorrect !== null }">
-      <p v-if="!questionStore.loaded" class="lead">Loading...</p>
-      <p v-else-if="!card" class="lead">{{ questionStore.questions.length ? 'All done!' : 'There\'s no question yet !' }}</p>
-      <h1 v-else-if="isCorrect === null">{{ card.question }}</h1>
-      <template v-else>
-        <h1 :class="isCorrect ? 'notify-title-correct' : 'notify-title-incorrect'">
-          {{ isCorrect ? "Good Job ! You've answered it right" : 'Oops! Wrong answer !' }}
-        </h1>
-        <h5 class="lead">Answer : <b>{{ card.answer }}</b></h5>
-        <hr>
-        <small class="text-muted">*Hit enter to continue</small>
-      </template>
-    </div>
-    <small class="form-text text-white">Question will be done (*remove) after {{ maxStack }} times correct</small>
-    <div class="my-3">
-      <input
-        v-model="answer"
-        class="form-control"
-        type="text"
-        placeholder="Answer here..."
-        @keydown.enter.exact="submit"
-        @keydown.esc.exact="next"
-      >
-      <small class="form-text text-white">Use Esc key to Skip the Question</small>
-    </div>
-    <table v-if="remaining.length" class="table table-dark">
-      <thead>
-        <tr>
-          <th>Question</th>
-          <th>Correct Times</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="question in remaining" :key="question.id">
-          <td>{{ reversed ? question.learning : question.original }}</td>
-          <td>{{ question.answeredNumber }}</td>
-        </tr>
-      </tbody>
-    </table>
+    <p class="text-sm text-muted-foreground">{{ t('practice.rule', { count: maxStack }) }}</p>
+    <Table v-if="remaining.length">
+      <TableHeader>
+        <TableRow>
+          <TableHead>{{ t(reversed ? 'question.learning' : 'question.original') }}</TableHead>
+          <TableHead class="text-right">{{ t('practice.times') }}</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow v-for="question in remaining" :key="question.id">
+          <TableCell class="whitespace-normal wrap-anywhere">{{ reversed ? question.learning : question.original }}</TableCell>
+          <TableCell class="text-right tabular-nums">{{ question.answeredNumber }}/{{ maxStack }}</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
   </div>
 </template>
-
-<style scoped>
-#flashcard {
-    border-radius: 10px;
-    height: 350px;
-    width: 100%;
-    background: white;
-    color: black;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 45px;
-}
-
-.notify {
-    flex-direction: column;
-    /* align-items: baseline!important; */
-}
-
-.notify-title-correct {
-    color: rgba(38, 166, 154, 1.0);
-}
-
-.notify-title-incorrect {
-    color: #dc3545;
-}
-</style>

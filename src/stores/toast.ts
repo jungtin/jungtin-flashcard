@@ -1,46 +1,26 @@
-import { ref } from 'vue'
 import { defineStore } from 'pinia'
+import { toast } from 'vue-sonner'
+import { i18n } from '@/i18n'
 
-export interface Toast {
-  id: number
-  success: boolean
-  heading: string
-  content: string
-}
+export type ToastAction = 'create' | 'update' | 'delete'
+export type ToastSubject = 'course' | 'chapter' | 'question' | 'questions'
 
 export const useToastStore = defineStore('toast', () => {
-  const toasts = ref<Toast[]>([])
-  let nextId = 0
-
-  function remove(id: number) {
-    toasts.value = toasts.value.filter((toast) => toast.id !== id)
-  }
-
-  function add(action: string, subject: string, success: boolean) {
-    const id = nextId++
-    toasts.value.push({
-      id,
-      success,
-      heading: `${action} ${subject}`,
-      content: success
-        ? `${subject}: ${action} succeeded.`
-        : `Oops! Could not ${action} ${subject}.`,
-    })
-    setTimeout(() => remove(id), 3000)
-  }
+  const { t } = i18n.global
 
   /* Await a write, then tell the user how it went. Returns true on success. */
-  async function run(action: string, subject: string, write: () => Promise<unknown>) {
+  async function run(action: ToastAction, subject: ToastSubject, write: () => Promise<unknown>) {
+    const named = { subject: t(`toast.subject.${subject}`) }
     try {
       await write()
-      add(action, subject, true)
+      toast.success(t(`toast.success.${action}`, named))
       return true
     } catch (error) {
       console.error(error)
-      add(action, subject, false)
+      toast.error(t(`toast.error.${action}`, named))
       return false
     }
   }
 
-  return { toasts, add, remove, run }
+  return { run }
 })

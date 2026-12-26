@@ -1,0 +1,41 @@
+import type en from '@/locales/en'
+
+/* typeof en: a missing or extra key is a type error */
+const vi: typeof en = {
+  common: {
+    cancel: 'Hủy', create: 'Tạo', update: 'Cập nhật', edit: 'Sửa', remove: 'Xóa', add: 'Thêm',
+    required: 'Không được để trống', shortcut: 'Lưu nhanh',
+  },
+  nav: { home: 'Flashcard', courses: 'Khóa học', language: 'Ngôn ngữ' },
+  home: { title: 'Học ngôn ngữ bằng flashcard', subtitle: 'Tạo khóa học, thêm từ vựng và luyện tập đến khi thuộc.', start: 'Bắt đầu' },
+  course: {
+    title: 'Khóa học', new: 'Khóa học mới', open: 'Vào học', createTitle: 'Tạo khóa học', updateTitle: 'Cập nhật khóa học',
+    name: 'Tên', description: 'Mô tả', empty: 'Chưa có khóa học', emptyHint: 'Tạo khóa học đầu tiên để bắt đầu.',
+    removeTitle: 'Xóa "{name}"?', removeHint: 'Bạn sẽ không mở lại được khóa học này. Không thể hoàn tác.',
+  },
+  chapter: {
+    title: 'Chương', placeholder: 'Tên chương mới', updateTitle: 'Cập nhật chương', name: 'Tên',
+    empty: 'Chưa có chương', pick: 'Chọn một chương', pickHint: 'Chọn chương trong danh sách để xem câu hỏi.',
+    moveUp: 'Chuyển lên', moveDown: 'Chuyển xuống',
+    removeTitle: 'Xóa "{name}"?', removeHint: 'Bạn sẽ không mở lại được chương này. Không thể hoàn tác.',
+  },
+  question: {
+    practice: 'Luyện tập', modification: 'Chỉnh sửa', listing: 'Danh sách', bulk: 'Thêm nhiều',
+    original: 'Từ gốc', learning: 'Từ đang học', new: 'Câu hỏi mới', empty: 'Chưa có câu hỏi',
+    emptyHint: 'Thêm từng câu, hoặc dán nhiều câu cùng lúc.',
+    bulkLabel: 'Dán hai cột từ bảng tính', bulkHint: 'Mỗi dòng một câu: từ gốc, tab, từ đang học. Dùng được với Excel và',
+    preview: 'Xem trước', insert: 'Lưu tất cả', clear: 'Xóa hết',
+  },
+  practice: {
+    reversed: 'Trả lời bằng từ gốc', loading: 'Đang tải...', done: 'Hoàn thành!', correct: 'Chính xác!', incorrect: 'Chưa đúng',
+    answer: 'Đáp án', placeholder: 'Nhập câu trả lời', check: 'kiểm tra', next: 'tiếp', skip: 'bỏ qua',
+    rule: 'Một câu hoàn thành sau {count} lần trả lời đúng.', times: 'Số lần đúng', progress: 'Tiến độ',
+  },
+  toast: {
+    subject: { course: 'khóa học', chapter: 'chương', question: 'câu hỏi', questions: 'các câu hỏi' },
+    success: { create: 'Đã tạo {subject}', update: 'Đã cập nhật {subject}', delete: 'Đã xóa {subject}' },
+    error: { create: 'Không tạo được {subject}', update: 'Không cập nhật được {subject}', delete: 'Không xóa được {subject}' },
+  },
+}
+
+export default vi

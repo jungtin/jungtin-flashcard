@@ -1,0 +1,38 @@
+const en = {
+  common: {
+    cancel: 'Cancel', create: 'Create', update: 'Update', edit: 'Edit', remove: 'Remove', add: 'Add',
+    required: 'This field is required', shortcut: 'Quick submit',
+  },
+  nav: { home: 'Flashcard', courses: 'Courses', language: 'Language' },
+  home: { title: 'Learn languages with flashcards', subtitle: 'Create a course, add your words and practise until they stick.', start: 'Get started' },
+  course: {
+    title: 'Courses', new: 'New course', open: "Let's go", createTitle: 'Create course', updateTitle: 'Update course',
+    name: 'Name', description: 'Description', empty: 'No courses yet', emptyHint: 'Create your first course to start learning.',
+    removeTitle: 'Remove "{name}"?', removeHint: 'The course will no longer be available. This cannot be undone.',
+  },
+  chapter: {
+    title: 'Chapters', placeholder: 'New chapter name', updateTitle: 'Update chapter', name: 'Name',
+    empty: 'No chapters yet', pick: 'Pick a chapter', pickHint: 'Choose a chapter from the list to see its questions.',
+    moveUp: 'Move up', moveDown: 'Move down',
+    removeTitle: 'Remove "{name}"?', removeHint: 'The chapter will no longer be available. This cannot be undone.',
+  },
+  question: {
+    practice: 'Practice', modification: 'Edit', listing: 'List', bulk: 'Bulk add',
+    original: 'Original', learning: 'Learning', new: 'New question', empty: 'No questions yet',
+    emptyHint: 'Add questions one by one, or paste many at once.',
+    bulkLabel: 'Paste two columns from a spreadsheet', bulkHint: 'One question per line: original, tab, learning. Works with Excel and',
+    preview: 'Preview', insert: 'Save all', clear: 'Clear',
+  },
+  practice: {
+    reversed: 'Answer in original', loading: 'Loading...', done: 'All done!', correct: 'Correct!', incorrect: 'Not quite',
+    answer: 'Answer', placeholder: 'Type your answer', check: 'check', next: 'next', skip: 'skip',
+    rule: 'A question is done after {count} correct answers.', times: 'Correct', progress: 'Progress',
+  },
+  toast: {
+    subject: { course: 'Course', chapter: 'Chapter', question: 'Question', questions: 'Questions' },
+    success: { create: '{subject} created', update: '{subject} updated', delete: '{subject} removed' },
+    error: { create: '{subject} could not be created', update: '{subject} could not be updated', delete: '{subject} could not be removed' },
+  },
+}
+
+export default en

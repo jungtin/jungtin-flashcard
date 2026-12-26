@@ -24,8 +24,8 @@ npm run build   # output in dist/
 | Options API and `setup()` | `<script setup>` |
 | Module-level `ref`s in `composables/*-service.ts` | Pinia stores in `stores/` |
 | `firebase.firestore()` (v8) | Modular functions such as `collection`, `onSnapshot` |
-| Data fetched in router guards | Components subscribe with `watch`, unsubscribe in `onUnmounted` |
-| jQuery for modals and toasts | `useBootstrapModal` composable, toasts rendered by Vue |
+| Data fetched in router guards | Components subscribe with `watch`, unsubscribe in `onBeforeUnmount` |
+| Bootstrap and jQuery | Tailwind CSS and shadcn-vue, see [design-system.md](design-system.md) |
 
 ## How data flows
 
@@ -52,5 +52,5 @@ Try to answer each one before reading the code.
 
 ## Possible next steps
 
-A UI redesign, lazy-loaded routes (the build warns about one large file),
+Lazy-loaded routes (the build warns about one large file),
 and Firebase Authentication with security rules.

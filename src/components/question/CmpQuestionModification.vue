@@ -1,8 +1,15 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Plus } from '@lucide/vue'
+import CmpQuestionEmpty from '@/components/question/CmpQuestionEmpty.vue'
 import UIQuestionItem from '@/components/question/UIQuestionItem.vue'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useQuestionStore } from '@/stores/questions'
 
+const { t } = useI18n()
 const questionStore = useQuestionStore()
 const showForm = ref(false)
 const form = reactive({ original: '', learning: '' })
@@ -19,31 +26,24 @@ async function submit() {
 </script>
 
 <template>
-  <div class="text-white mt-3">
-    <div class="d-flex justify-content-between my-3">
-      <h2>Questions</h2>
-      <button class="btn btn-success ms-3" @click="showForm = !showForm">Add new Question</button>
-    </div>
-    <form v-show="showForm" class="row g-2 mb-3" @submit.prevent="submit">
-      <div class="col">
-        <input v-model="form.original" type="text" class="form-control" placeholder="Original . . .">
-      </div>
-      <div class="col">
-        <input v-model="form.learning" type="text" class="form-control" placeholder="Learning . . .">
-      </div>
-      <div class="col-auto">
-        <button class="btn btn-success">Submit</button>
-      </div>
+  <div class="grid gap-4">
+    <Button class="justify-self-end" :aria-expanded="showForm" @click="showForm = !showForm">
+      <Plus /> {{ t('question.new') }}
+    </Button>
+    <form v-show="showForm" class="flex flex-col gap-2 sm:flex-row" @submit.prevent="submit">
+      <Input v-model="form.original" :aria-label="t('question.original')" :placeholder="t('question.original')" />
+      <Input v-model="form.learning" :aria-label="t('question.learning')" :placeholder="t('question.learning')" />
+      <Button type="submit" variant="secondary">{{ t('common.add') }}</Button>
     </form>
-    <table v-if="questionStore.questions.length" class="table table-dark">
-      <thead>
-        <tr>
-          <th>Original</th>
-          <th>Learning</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
+    <Table v-if="questionStore.questions.length">
+      <TableHeader>
+        <TableRow>
+          <TableHead>{{ t('question.original') }}</TableHead>
+          <TableHead>{{ t('question.learning') }}</TableHead>
+          <TableHead class="w-0"></TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
         <UIQuestionItem
           v-for="question in questionStore.questions"
           :key="question.id"
@@ -51,8 +51,8 @@ async function submit() {
           @update="questionStore.update(question.id, $event)"
           @remove="questionStore.remove(question.id)"
         />
-      </tbody>
-    </table>
-    <h5 v-else class="lead">There's no question yet !</h5>
+      </TableBody>
+    </Table>
+    <CmpQuestionEmpty v-else-if="questionStore.loaded" />
   </div>
 </template>

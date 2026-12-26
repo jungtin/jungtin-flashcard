@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { appendChapter, moveChapter, removeChapter, sortChapters } from '@/utils/chapter-order'
+import { accentFor } from '@/utils/palette'
 import { parseBulk, pickNext } from '@/utils/questions'
 import type { Chapter, ChapterPatches } from '@/types'
 
@@ -56,5 +57,14 @@ describe('questions', () => {
   it('does not loop forever with one or zero questions', () => {
     expect(pickNext([{ id: 1 }], 1)).toEqual({ id: 1 })
     expect(pickNext<{ id: number }>([], 1)).toBeNull()
+  })
+})
+
+describe('accent colours', () => {
+  it('gives an id the same colour every time', () => expect(accentFor('abc')).toBe(accentFor('abc')))
+
+  it('uses the whole palette', () => {
+    const used = new Set(Array.from({ length: 100 }, (_, index) => accentFor(`id${index}`)))
+    expect(used.size).toBe(5)
   })
 })

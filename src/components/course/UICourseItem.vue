@@ -1,30 +1,33 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+import { Pencil, Trash2 } from '@lucide/vue'
+import { Button } from '@/components/ui/button'
+import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { accentFor } from '@/utils/palette'
 import type { Course } from '@/types'
 
 defineProps<{ course: Course }>()
 defineEmits<{ edit: []; remove: [] }>()
+const { t } = useI18n()
 </script>
 
 <template>
-  <div class="col-12 col-md-6 col-lg-4">
-    <div class="position-relative bg-body-secondary rounded-3 p-4 mb-4">
-      <button class="btn-del-course btn btn-sm btn-danger" @click="$emit('remove')">x</button>
-
-      <h1 class="display-4">{{ course.name }}</h1>
-      <hr class="my-4">
-      <p>{{ course.description }}</p>
-      <router-link class="btn btn-success me-3" :to="{ name: 'course-detail', params: { courseId: course.id } }">
-        Let's go
-      </router-link>
-      <button class="btn btn-warning" @click="$emit('edit')">Update</button>
-    </div>
-  </div>
+  <Card class="pt-0">
+    <div :class="['h-20', accentFor(course.id)]"></div>
+    <CardHeader class="flex-1">
+      <CardTitle class="text-lg wrap-anywhere">{{ course.name }}</CardTitle>
+      <CardDescription class="wrap-anywhere">{{ course.description }}</CardDescription>
+    </CardHeader>
+    <CardFooter class="gap-1">
+      <Button as-child>
+        <router-link :to="{ name: 'course-detail', params: { courseId: course.id } }">{{ t('course.open') }}</router-link>
+      </Button>
+      <Button class="ml-auto" variant="ghost" size="icon" :aria-label="t('common.edit')" @click="$emit('edit')">
+        <Pencil />
+      </Button>
+      <Button variant="ghost" size="icon" :aria-label="t('common.remove')" @click="$emit('remove')">
+        <Trash2 />
+      </Button>
+    </CardFooter>
+  </Card>
 </template>
-
-<style scoped>
-.btn-del-course {
-  position: absolute;
-  top: 7px;
-  right: 7px;
-}
-</style>

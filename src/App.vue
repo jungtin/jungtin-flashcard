@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import AppNavbar from '@/components/layout/AppNavbar.vue'
-import AppToast from '@/components/layout/AppToast.vue'
+import { Toaster } from '@/components/ui/sonner'
 </script>
 
 <template>
   <AppNavbar />
-  <AppToast />
   <router-view />
+  <Toaster position="bottom-right" theme="light" />
 </template>

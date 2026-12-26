@@ -1,26 +1,27 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+import CmpQuestionEmpty from '@/components/question/CmpQuestionEmpty.vue'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useQuestionStore } from '@/stores/questions'
 
+const { t } = useI18n()
 const questionStore = useQuestionStore()
 </script>
 
 <template>
-  <div class="text-white mt-3">
-    <h2 class="my-3">Questions</h2>
-    <table v-if="questionStore.questions.length" class="table table-dark">
-      <thead>
-        <tr>
-          <th>Original</th>
-          <th>Learning</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="question in questionStore.questions" :key="question.id">
-          <td>{{ question.original }}</td>
-          <td>{{ question.learning }}</td>
-        </tr>
-      </tbody>
-    </table>
-    <h5 v-else class="lead">There's no question yet !</h5>
-  </div>
+  <Table v-if="questionStore.questions.length">
+    <TableHeader>
+      <TableRow>
+        <TableHead>{{ t('question.original') }}</TableHead>
+        <TableHead>{{ t('question.learning') }}</TableHead>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      <TableRow v-for="question in questionStore.questions" :key="question.id">
+        <TableCell class="whitespace-normal wrap-anywhere">{{ question.original }}</TableCell>
+        <TableCell class="whitespace-normal wrap-anywhere">{{ question.learning }}</TableCell>
+      </TableRow>
+    </TableBody>
+  </Table>
+  <CmpQuestionEmpty v-else-if="questionStore.loaded" />
 </template>
