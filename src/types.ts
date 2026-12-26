@@ -3,6 +3,8 @@ export interface Course {
   id: string
   name: string
   description: string
+  /* GIPHY id of the cover. Courses without one show a plain colour. */
+  gifId?: string
 }
 
 export interface Chapter {
