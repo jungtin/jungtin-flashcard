@@ -6,11 +6,11 @@ import UIPracticeResult from '@/components/practice/UIPracticeResult.vue'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/stores/auth'
 import { usePracticeRecordStore } from '@/stores/practice-records'
-import type { PracticeResult } from '@/types'
+import type { PracticeQuestion, PracticeResult } from '@/types'
 
 /* The result screen: what happened to the record, then the details.
    `recordId` is null when the practice was finished by a visitor */
-const props = defineProps<{ result: PracticeResult; recordId: string | null }>()
+const props = defineProps<{ result: PracticeResult; recordId: string | null; questions: PracticeQuestion[] }>()
 
 const { t } = useI18n()
 const authStore = useAuthStore()
@@ -40,6 +40,6 @@ const status = computed(() => recordStore.saves.find(({ record }) => record.id =
       </template>
       <span v-else class="text-muted-foreground">{{ t('result.notSaved') }}</span>
     </div>
-    <UIPracticeResult :result="result" />
+    <UIPracticeResult :result="result" :questions="questions" />
   </div>
 </template>
