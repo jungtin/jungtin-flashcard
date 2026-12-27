@@ -7,6 +7,7 @@ import UIWordFormSelect from '@/components/question/UIWordFormSelect.vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { TableCell, TableRow } from '@/components/ui/table'
+import { Textarea } from '@/components/ui/textarea'
 import { cleanTargets, duplicateTargets, targetsOf, toQuestion } from '@/utils/questions'
 import type { Question, QuestionData } from '@/types'
 
@@ -29,6 +30,12 @@ function changeOriginal(event: Event) {
   emit('update', { original: (event.target as HTMLInputElement).value })
 }
 
+/* An empty text removes the phrase */
+function changePhrase(event: Event) {
+  const phrase = (event.target as HTMLTextAreaElement).value.trim()
+  if (phrase !== (props.question.phrase ?? '')) emit('update', { phrase })
+}
+
 function saveTargets() {
   const saved = targetsOf(props.question)
   const next = cleanTargets(targets.value)
@@ -46,7 +53,15 @@ function saveTargets() {
 <template>
   <TableRow>
     <TableCell class="align-top">
-      <Input :model-value="question.original" :aria-label="t('question.original')" @change="changeOriginal" />
+      <div class="grid min-w-40 gap-2">
+        <Input :model-value="question.original" :aria-label="t('question.original')" @change="changeOriginal" />
+        <Textarea
+          :model-value="question.phrase ?? ''"
+          :aria-label="t('question.phrase')"
+          :placeholder="t('question.phrase')"
+          @change="changePhrase"
+        />
+      </div>
     </TableCell>
     <TableCell class="align-top">
       <UIWordFormSelect :model-value="question.wordForm" @update:model-value="$emit('update', { wordForm: $event })" />

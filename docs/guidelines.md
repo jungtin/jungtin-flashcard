@@ -89,6 +89,8 @@ Every agent must follow this file when generating or modifying code or documenta
   documents have no `alternatives`, so read the words with `targetsOf` from `src/utils/questions.ts`.
 - `wordForm` is required for new questions, but older documents have none. Firestore rejects
   `undefined`, so leave the field out. `toQuestion` does this.
+- `phrase` is an optional example sentence, which the UI calls "Example". Leave it out when there is
+  none, and remove the field when it is cleared.
 - `courses/{courseId}.gifId` is optional and holds a GIPHY id. Never store GIPHY URLs or pictures:
   their terms forbid it.
 - Chapters form a doubly linked list (`prevRefId`, `nextRefId`).

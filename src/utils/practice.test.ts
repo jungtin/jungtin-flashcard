@@ -17,6 +17,13 @@ describe('practice', () => {
     expect(cardOf(question, true)).toMatchObject({ question: 'bạn / が', answers: ['friend'] })
   })
 
+  it('keeps the phrase on the card, in either direction', () => {
+    const withPhrase = { ...question, phrase: 'A friend in need.' }
+    expect(cardOf(withPhrase, false).phrase).toBe('A friend in need.')
+    expect(cardOf(withPhrase, true).phrase).toBe('A friend in need.')
+    expect(cardOf(question, false).phrase).toBeUndefined()
+  })
+
   it('ignores case and Latin accents, but not Japanese marks', () => {
     expect(isAccepted(' BAN ', ['bạn'])).toBe(true)
     expect(isAccepted('bán', ['bạn'])).toBe(true)

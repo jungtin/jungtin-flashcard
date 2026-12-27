@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ENTER_GUARD_MS, REVEAL_MS, usePractice } from '@/composables/use-practice'
+import { ENTER_GUARD_MS, PHRASE_REVEAL_MS, REVEAL_MS, usePractice } from '@/composables/use-practice'
 import type { PracticeQuestion, PracticeSettings } from '@/types'
 
 const cat: PracticeQuestion = { id: '1', chapterId: 'a', original: 'cat', learning: 'mèo' }
@@ -49,6 +49,14 @@ describe('usePractice', () => {
     vi.advanceTimersByTime(100)
     expect(practice.isCorrect.value).toBeNull()
     expect(practice.secondsLeft.value).toBe(5)
+  })
+
+  it('leaves the answer longer when the word has a phrase', () => {
+    const practice = begin([{ ...cat, phrase: 'The cat sleeps.' }])
+    vi.advanceTimersByTime(5000 + PHRASE_REVEAL_MS - 100)
+    expect(practice.isCorrect.value).toBe(false)
+    vi.advanceTimersByTime(100)
+    expect(practice.isCorrect.value).toBeNull()
   })
 
   it('lets Enter skip the wait, but not right at the timeout', () => {
