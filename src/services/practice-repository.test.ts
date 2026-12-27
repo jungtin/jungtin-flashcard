@@ -1,15 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { saveRecord } from '@/services/practice-repository'
+import { countRecords, saveRecord } from '@/services/practice-repository'
 import type { PracticeRecord } from '@/types'
 
 /* Stands in for Firestore: a document is its path */
 const transaction = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
+const getCount = vi.hoisted(() => vi.fn())
 vi.mock('@/services/firebase', () => ({ db: {} }))
 vi.mock('firebase/firestore', () => ({
   collection: (_db: unknown, ...path: string[]) => path.join('/'),
   doc: (first: unknown, ...path: string[]) => [typeof first === 'string' ? first : '', ...path].filter(Boolean).join('/'),
   runTransaction: (_db: unknown, run: (arg: typeof transaction) => Promise<void>) => run(transaction),
   Timestamp: { fromMillis: (ms: number) => ms },
+  query: (path: string, ...filters: unknown[]) => ({ path, filters }),
+  where: (...filter: unknown[]) => filter,
+  getCountFromServer: getCount,
 }))
 
 const record = (courseId: string | null): PracticeRecord => ({
@@ -46,5 +50,13 @@ describe('saveRecord', () => {
     transaction.get.mockResolvedValue({ exists: () => true })
     await saveRecord('u', record(courseId))
     expect(transaction.set).not.toHaveBeenCalled()
+  })
+})
+
+describe('countRecords', () => {
+  it('counts the records of a chapter, in whichever course it was', async () => {
+    getCount.mockResolvedValue({ data: () => ({ count: 3 }) })
+    expect(await countRecords('u', 'c')).toBe(3)
+    expect(getCount).toHaveBeenCalledWith({ path: 'users/u/practiceRecords', filters: [['chapterId', '==', 'c']] })
   })
 })

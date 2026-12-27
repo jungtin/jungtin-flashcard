@@ -17,6 +17,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useChapterStore } from '@/stores/chapters'
 import { useCourseStore } from '@/stores/courses'
 import { useIncorrectWordStore } from '@/stores/incorrect-words'
+import { usePracticeCountStore } from '@/stores/practice-counts'
 import { countWaiting } from '@/utils/incorrect-words'
 import { normalizeText } from '@/utils/text'
 import type { Chapter } from '@/types'
@@ -26,6 +27,7 @@ const authStore = useAuthStore()
 const courseStore = useCourseStore()
 const chapterStore = useChapterStore()
 const incorrectStore = useIncorrectWordStore()
+const countStore = usePracticeCountStore()
 const route = useRoute()
 const router = useRouter()
 const modal = useTemplateRef<InstanceType<typeof ModalChapter>>('chapterModal')
@@ -116,6 +118,7 @@ function confirmRemove(chapter: Chapter) {
         v-for="chapter in visibleChapters"
         :key="chapter.id"
         :chapter="chapter"
+        :count="countStore.counts[chapter.id]"
         :editable="authStore.isOwner"
         :movable="!query"
         @edit="modal?.open(chapter)"

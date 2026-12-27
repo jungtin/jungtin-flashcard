@@ -2,6 +2,7 @@ import {
   collection,
   deleteField,
   doc,
+  getCountFromServer,
   getDocFromServer,
   limit,
   onSnapshot,
@@ -10,6 +11,7 @@ import {
   runTransaction,
   Timestamp,
   updateDoc,
+  where,
 } from 'firebase/firestore'
 import type { DocumentSnapshot, FirestoreError, QueryDocumentSnapshot, Unsubscribe } from 'firebase/firestore'
 import type { IncorrectWordMap, PracticeRecord } from '@/types'
@@ -63,6 +65,11 @@ export const saveRecord = (userId: string, { id, startedAt, finishedAt, ...data 
     if (listRef && words) transaction.set(listRef, { words: updateIncorrectWords(words, data.words) })
   })
 }
+
+/* How often a chapter was practised. Filtered by the chapter only, so that the count stays
+   when the chapter moves to another course. Fails when offline */
+export const countRecords = async (userId: string, chapterId: string) =>
+  (await getCountFromServer(query(recordsRef(userId), where('chapterId', '==', chapterId)))).data().count
 
 /* The newest first */
 export const watchRecords = (

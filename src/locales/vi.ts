@@ -18,6 +18,7 @@ const vi: typeof en = {
     title: 'Chương', placeholder: 'Tên chương mới', updateTitle: 'Cập nhật chương', name: 'Tên',
     empty: 'Chưa có chương', pick: 'Chọn một chương', pickHint: 'Chọn chương trong danh sách để xem câu hỏi.',
     search: 'Tìm chương', searchPlaceholder: 'Tìm kiếm...', results: '{count} kết quả', noMatch: 'Không có chương nào khớp',
+    practised: 'Đã luyện {count} lần',
     moveUp: 'Chuyển lên', moveDown: 'Chuyển xuống',
     removeTitle: 'Xóa "{name}"?', removeHint: 'Bạn sẽ không mở lại được chương này. Không thể hoàn tác.',
   },
