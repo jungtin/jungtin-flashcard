@@ -35,6 +35,13 @@ const authStore = useAuthStore()
 
 const listed = computed(() => props.shown ?? props.words)
 const allState = computed(() => selectionState(props.selected, listed.value))
+
+/* The whole card ticks its word, as the checkbox alone is a small target. The checkbox, the star and
+   the label act on their own, and dragging over the text to copy it is not a click */
+function toggle(id: string, event: MouseEvent) {
+  if ((event.target as Element).closest('button, label') || window.getSelection()?.toString()) return
+  emit('select', [id], !props.selected.has(id))
+}
 </script>
 
 <template>
@@ -81,7 +88,12 @@ const allState = computed(() => selectionState(props.selected, listed.value))
 
       <!-- the margin keeps a focused control out from under the bar above -->
       <ul class="divide-y rounded-lg border [&_button]:scroll-mt-32">
-        <li v-for="word in listed" :key="word.id" class="flex items-start gap-3 p-4">
+        <li
+          v-for="word in listed"
+          :key="word.id"
+          class="flex cursor-pointer items-start gap-3 p-4 hover:bg-muted/50"
+          @click="toggle(word.id, $event)"
+        >
           <Checkbox
             :id="`select-${word.id}`"
             class="mt-1"

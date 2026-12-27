@@ -420,6 +420,8 @@ Files: `chapter-repository.ts`, `question-repository.ts`, `practice-repository.t
   hide it from visitors.
 - It opens a list of the course's favorite words, with the checkboxes, "Select all" and "Practice (n)" of the
   Favorites page. There is no course filter.
+- Clicking anywhere on a word ticks or unticks it, on this list and on the Favorites page. The star only
+  stars.
 - A favorite belongs to the course when its `chapterId` is among the chapters of that course. Its stored
   `courseId` can be old after [PR 12](#pr-12-move-a-chapter).
 - The record is saved like one from the Favorites page, with `courseId: null` and `chapterId: null`. The
