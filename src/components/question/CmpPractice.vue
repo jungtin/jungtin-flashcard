@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Check, Timer, X } from '@lucide/vue'
 import CmpFavoriteStar from '@/components/favorite/CmpFavoriteStar.vue'
@@ -91,6 +91,8 @@ const wordOf = (question: PracticeQuestion) => (reversed.value ? targetsOf(quest
 const favorites = computed(() => props.favoriteIds && favoritesAmong(props.questions, props.favoriteIds))
 /* Kept for "Practise again". Not part of the settings, so it isn't saved */
 const onlyFavorites = ref(false)
+/* The words of this practice, for the stars of its result. `questions` can lose some on saving */
+const practised = shallowRef<PracticeQuestion[]>([])
 
 /* Ask for the settings as soon as there is something to practise */
 const ready = computed(() => !props.loading && props.questions.length > 0)
@@ -111,6 +113,7 @@ function begin(chosen: PracticeSettings, favoritesOnly: boolean) {
   const list = favoritesOnly ? (favorites.value ?? []) : props.questions
   if (!list.length) return
   onlyFavorites.value = favoritesOnly
+  practised.value = list
   burst.value = null
   start(list, chosen)
   emit('start')
@@ -240,7 +243,7 @@ function onKey(event: KeyboardEvent, action: () => void) {
         </div>
       </template>
       <!-- the finished practice; the wrapper decides what to show and whether to save it -->
-      <slot v-else-if="result" name="result" :result="result" />
+      <slot v-else-if="result" name="result" :result="result" :questions="practised" />
 
       <template v-if="remaining.length">
         <p class="text-sm text-muted-foreground">{{ t('practice.rule', { count: settings.matchCount }) }}</p>

@@ -38,8 +38,8 @@ function save(result: PracticeResult) {
     @start="lastChapter[courseId] = chapterId"
     @finish="save"
   >
-    <template #result="{ result }">
-      <CmpPracticeOutcome :result="result" :record-id="recordId" />
+    <template #result="{ result, questions: practised }">
+      <CmpPracticeOutcome :result="result" :record-id="recordId" :questions="practised" />
     </template>
   </CmpPractice>
 </template>

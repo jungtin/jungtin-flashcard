@@ -30,8 +30,8 @@ function save(result: PracticeResult) {
       <ArrowLeft aria-hidden="true" /> {{ t('favorite.back') }}
     </Button>
     <CmpPractice :key="recordStore.session" :questions="questions" @finish="save">
-      <template #result="{ result }">
-        <CmpPracticeOutcome :result="result" :record-id="recordId" />
+      <template #result="{ result, questions: practised }">
+        <CmpPracticeOutcome :result="result" :record-id="recordId" :questions="practised" />
       </template>
     </CmpPractice>
   </section>
