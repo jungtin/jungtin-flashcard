@@ -16,7 +16,7 @@ holds everything a new session needs to know. Read [guidelines.md](guidelines.md
 | 7  | [Phrase](#pr-7-phrase)                       | -          | 5    | Done    |
 | 8  | [Favorite words](#pr-8-favorite-words)       | 7          | 6    | Done    |
 | 9  | [Practice favorites](#pr-9-practice-favorites) | 8        | 7    | Done    |
-| 10 | [Favorites while practising](#pr-10-favorites-while-practising) | 9 | 8 | Planned |
+| 10 | [Favorites while practising](#pr-10-favorites-while-practising) | 9 | 8 | Done    |
 | 11 | [Practice count](#pr-11-practice-count)      | 4          | 8    | Planned |
 | 12 | [Move a chapter](#pr-12-move-a-chapter)      | 8, 11      | 9    | Planned |
 

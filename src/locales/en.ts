@@ -44,7 +44,7 @@ const en = {
     settings: 'Practice settings', matchCount: 'Correct answers needed per word', secondsPerWord: 'Seconds per word',
     range: 'Enter a whole number from {min} to {max}', start: 'Start practice', again: 'Practise again',
     totalTime: 'Total time', timeLeft: 'Seconds left', timeUp: 'Time is up',
-    streak: 'Correct answers in a row',
+    streak: 'Correct answers in a row', onlyFavorites: 'Only favorite words ({count})',
   },
   incorrect: {
     practice: 'Practice incorrect words', loading: 'Loading...', loadFailed: 'Your incorrect words could not be loaded.',

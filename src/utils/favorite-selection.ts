@@ -1,4 +1,4 @@
-/* Picking the words to practise on the Favorites page. The sets are never changed, only replaced */
+/* Picking the favorite words to practise. The sets are never changed, only replaced */
 import type { FavoriteDetails, FavoriteWord, PracticeQuestion } from '@/types'
 
 export type FavoriteEntry = FavoriteWord & FavoriteDetails
@@ -41,3 +41,7 @@ export const toPracticeQuestions = (words: FavoriteEntry[], selected: ReadonlySe
   words
     .filter(({ id }) => selected.has(id))
     .map(({ question, courseId, chapterId }) => ({ ...question, courseId, chapterId }))
+
+/* The starred words of a chapter, for a practice of those only */
+export const favoritesAmong = <T extends { id: string }>(questions: T[], favorites: ReadonlySet<string>) =>
+  questions.filter(({ id }) => favorites.has(id))

@@ -42,10 +42,10 @@ export function usePractice({ readAnswer }: { readAnswer?: () => string } = {}) 
   const progress = computed(() => progressOf(words.value, settings.value?.matchCount ?? 0))
 
   /* The last answered card stays visible even after it is completed */
-  const card = computed(() => {
-    const question = questions.value.find(({ id }) => id === currentId.value)
-    return question && settings.value ? cardOf(question, settings.value.reversed) : null
-  })
+  const current = computed(() => questions.value.find(({ id }) => id === currentId.value) ?? null)
+  const card = computed(() =>
+    current.value && settings.value ? cardOf(current.value, settings.value.reversed) : null,
+  )
 
   const secondsLeft = computed(() => {
     const left = isCorrect.value === null && deadline.value !== null ? deadline.value - now.value : frozenMs.value
@@ -142,6 +142,7 @@ export function usePractice({ readAnswer }: { readAnswer?: () => string } = {}) 
   return {
     answer,
     card,
+    current,
     elapsedMs,
     isCorrect,
     progress,
