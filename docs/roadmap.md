@@ -1,6 +1,6 @@
 # Roadmap
 
-The next features, split into six pull requests. Each one is built in its own session, so this file
+The next features, split into nine pull requests. Each one is built in its own session, so this file
 holds everything a new session needs to know. Read [guidelines.md](guidelines.md) first.
 
 ## Status
@@ -13,6 +13,9 @@ holds everything a new session needs to know. Read [guidelines.md](guidelines.md
 | 4  | [Practice records](#pr-4-practice-records)   | 2, 3       | 3    | Done    |
 | 5  | [Incorrect words](#pr-5-incorrect-words)     | 4          | 4    | Done    |
 | 6  | [Correct streak](#pr-6-correct-streak)       | 2          | 3    | Done    |
+| 7  | [Phrase](#pr-7-phrase)                       | -          | 5    | Planned |
+| 8  | [Favorite words](#pr-8-favorite-words)       | 7          | 6    | Planned |
+| 9  | [Practice favorites](#pr-9-practice-favorites) | 8        | 7    | Planned |
 
 PRs in the same wave can run in parallel. Start a wave only after the previous one is merged.
 The numbers are not ticket numbers: ask the owner for the `FLASH-xx` of each pull request.
@@ -42,26 +45,37 @@ Chosen by the owner:
 - **The last played chapter** is kept in `localStorage`. It is not synchronised between devices.
 - **Practice results are calculated in the browser** and saved once, at the end. The owner accepts that
   users can tamper with them. The UI must say that they are for reference only.
+- **A phrase is never shown in the word list of a running practice**, because it usually contains the
+  answer. It appears on the card once the word is graded.
+- **Phrases are pasted in column G** of the bulk add, and can be edited in the preview.
+- **A practice of favorites can mix words from several courses.** The user picks the words. It never means
+  all of them by default.
 
 Defaults, which the owner may still change:
 
 - `Esc` before answering counts as incorrect. Otherwise it would be a way around the countdown.
 - Every signed-in Google user gets records and incorrect words. Visitors can practise, but nothing is saved.
 - An unfinished practice is not saved.
+- Practising favorites does not change the incorrect words, whose lists belong to one course each.
+- After a timeout, a word with a phrase shows its answer for 4 seconds instead of 2, to leave time to read.
+- Visitors see neither the stars nor the Favorites page.
+- A star that was saved shows no toast, only a failure does. This is an exception to the rule in
+  [guidelines.md](guidelines.md) about `useToastStore().run`.
 
 ## Data model
 
 Merging this file approves these additions. Any other change still needs approval.
 
 ```ts
-/* courses/{courseId}/chapters/{chapterId}/questions/{questionId}: one new field */
+/* courses/{courseId}/chapters/{chapterId}/questions/{questionId}: new fields */
 wordForm?: WordForm /* older documents don't have it */
+phrase?: string /* PR 7: an example sentence, left out when there is none */
 
 /* users/{uid}/practiceRecords/{recordId} */
 interface PracticeRecord {
   id: string
-  courseId: string
-  chapterId: string | null /* null when practising incorrect words */
+  courseId: string | null /* PR 9: null when practising favorites */
+  chapterId: string | null /* null when practising incorrect words or favorites */
   startedAt: Timestamp
   finishedAt: Timestamp
   durationMs: number
@@ -91,10 +105,18 @@ interface IncorrectWords {
   /* key: questionId */
   words: Record<string, { chapterId: string; seen: number; correct: number }>
 }
+
+/* PR 8: users/{uid}/favoriteWords/{questionId}: one document per word */
+interface FavoriteWord {
+  /* A question can only be found through its course and chapter */
+  courseId: string
+  chapterId: string
+  createdAt: Timestamp
+}
 ```
 
 The number of incorrect answers is always `seen - correct`, so it is not stored. Firestore rejects
-`undefined`: leave out `wordForm` when a question has none.
+`undefined`: leave out `wordForm` or `phrase` when a question has none.
 
 PR 2 produces the practice result in memory. PR 4 saves it and PR 5 derives the incorrect words from it.
 
@@ -233,3 +255,54 @@ Files: `practice-repository.ts`, its store, `src/utils/`, `ViewCourseDetail.vue`
 
 Files: `use-practice.ts`, `CmpQuestionPractice.vue`, new effect components, `src/style.css`. PR 4 may touch the
 first two at the same time, so keep changes there small.
+
+## PR 7: Phrase
+
+An optional example sentence for a question, at most one. The field is `phrase`, but the UI calls it
+"Example" ("Câu ví dụ"), because `phrase` is already a word form ("Idiom / phrase").
+
+- Enter it in the form for a new question, on the edit tab and in the bulk add. Clearing it on the edit tab
+  removes the field.
+- Bulk add: column A is the original, B to F the learning words, G the phrase. Empty columns in between
+  must keep their place. Rows without a column G work as before. A sixth learning word used to be an
+  error and is now read as the phrase, so the preview must show the phrase clearly. Report rows with
+  anything after column G as an error. Update the hint and the example.
+- Show it on the list tab, and on the practice card once the word is graded, whether correct, incorrect,
+  skipped or timed out. Do not show it in the word list of a running practice.
+- After a timeout, a word with a phrase stays for 4 seconds.
+
+Files: `types.ts`, `src/utils/questions.ts` and `src/utils/practice.ts` with tests, `use-practice.ts` with
+tests, `question-repository.ts`, `components/question/`, locales, and the question fields in `guidelines.md`.
+
+## PR 8: Favorite words
+
+- A star directly to the left of the word, filled when the word is a favorite. Clicking it adds or removes
+  the word. It is in the word list of a running practice, the list tab of a chapter and the Favorites page.
+- During a practice, clicking a star must not take the focus from the answer input.
+- The star is a button with an `aria-label` and `aria-pressed`. Colour alone must not tell the two states
+  apart: use a filled and an outlined icon.
+- A "Favorites" link in the navbar, for signed-in users, opens a page with every favorite, the newest first.
+  Each shows its word form, learning words, phrase, course and chapter.
+- One listener on the user's favorites serves all the stars. Clear it when the user changes, so that
+  nothing of one account stays on screen.
+- Load the questions through their stored course and chapter. Remove favorites whose question, chapter or
+  course no longer exists, but only when the server confirmed it. Deleting a chapter leaves its questions
+  behind, so check the chapter too. `src/stores/incorrect-words.ts` does the same.
+- The rule for `users/{uid}` in [authentication.md](authentication.md) already covers this data.
+
+Files: `types.ts`, a new `favorite-repository.ts` and store, a star component, a new page, `CmpPractice.vue`,
+`CmpQuestionListing.vue`, `AppNavbar.vue`, `router.ts`, locales, `docs/authentication.md`.
+
+## PR 9: Practice favorites
+
+- Each word on the Favorites page gets a checkbox. Nothing is selected at first. A course filter and a
+  "Select all" for the words shown help with long lists. Changing the filter keeps the selection.
+- "Practice (n)" counts every selected word, including those hidden by the filter. It is disabled at 0.
+- The words can come from several courses. The settings, the game and the result screen are the same as in
+  any practice. Removing a star during a practice does not remove the word from it.
+- Save one record with `courseId: null` and `chapterId: null`, and leave the incorrect words alone.
+  `saveRecord` must skip that list. Saving the same record twice must still have no effect.
+- The history shows such a record as "Favorites". It must not look for a course or chapter name.
+
+Files: `types.ts`, `practice-repository.ts`, `practice-records.ts`, `ViewHistory.vue`, the Favorites page, a
+new practice component, `router.ts`, locales.
