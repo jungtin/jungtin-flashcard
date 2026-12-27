@@ -60,3 +60,13 @@ export function appendChapter(
     patches: last ? { [last.id]: { nextRefId: chapter.id } } : {},
   }
 }
+
+/* The links of both lists when a chapter goes to the end of another course */
+export function transferChapter(source: Chapter[], destination: Chapter[], id: string) {
+  const chapter = source.find((item) => item.id === id)
+  if (!chapter) throw new Error(`Chapter ${id} is not in the course`)
+  const added = appendChapter(destination, { id, name: chapter.name })
+  return { create: added.create, sourcePatches: removeChapter(source, id), destinationPatches: added.patches }
+}
+
+export type ChapterTransfer = ReturnType<typeof transferChapter>

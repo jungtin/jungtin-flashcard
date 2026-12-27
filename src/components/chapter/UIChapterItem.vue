@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { ArrowDown, ArrowUp, Pencil, Repeat, Trash2 } from '@lucide/vue'
+import { ArrowDown, ArrowUp, FolderInput, Pencil, Repeat, Trash2 } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import type { Chapter } from '@/types'
 
 /* count is how often the chapter was practised, left out when that is not known */
 defineProps<{ chapter: Chapter; editable: boolean; movable: boolean; count?: number }>()
-defineEmits<{ edit: []; remove: []; move: [offset: -1 | 1] }>()
+defineEmits<{ edit: []; remove: []; transfer: []; move: [offset: -1 | 1] }>()
 const { t } = useI18n()
 </script>
 
@@ -35,6 +35,7 @@ const { t } = useI18n()
         <Button variant="ghost" size="icon-sm" :aria-label="t('chapter.moveDown')" @click="$emit('move', 1)"><ArrowDown /></Button>
       </template>
       <Button variant="ghost" size="icon-sm" :aria-label="t('common.edit')" @click="$emit('edit')"><Pencil /></Button>
+      <Button variant="ghost" size="icon-sm" :aria-label="t('chapter.moveToCourse')" :title="t('chapter.moveToCourse')" @click="$emit('transfer')"><FolderInput /></Button>
       <Button variant="ghost" size="icon-sm" :aria-label="t('common.remove')" @click="$emit('remove')"><Trash2 /></Button>
     </div>
   </li>

@@ -8,6 +8,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '
 import { useAuthStore } from '@/stores/auth'
 import { useCourseStore } from '@/stores/courses'
 import { usePracticeRecordStore } from '@/stores/practice-records'
+import { findChapter } from '@/utils/chapter-location'
 import { formatDuration } from '@/utils/practice'
 import type { PracticeRecord } from '@/types'
 
@@ -38,20 +39,42 @@ onBeforeUnmount(() => {
 const dateFormat = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle: 'short', timeStyle: 'medium' }))
 const formatTime = (ms: number) => dateFormat.value.format(ms)
 
-/* A practice of favorites is named as a whole: it has no course */
-function courseName({ courseId }: PracticeRecord) {
+const courseIds = computed(() => (courseStore.loaded ? courseStore.courses.map(({ id }) => id) : undefined))
+
+/* Where the practised chapter is now. Undefined for other kinds of practice, and while unknown */
+const chapterOf = ({ courseId, chapterId }: PracticeRecord) =>
+  courseId === null || chapterId === null
+    ? undefined
+    : findChapter(recordStore.chapterNames, courseIds.value, courseId, chapterId)
+
+/* A chapter missing from its course may have moved: then the other courses are read too */
+watch(
+  [() => recordStore.history, () => recordStore.chapterNames, courseIds],
+  ([history, names, ids]) => {
+    const missing = history.some(({ courseId, chapterId }) => {
+      const chapters = courseId === null ? undefined : names[courseId]
+      return chapterId !== null && !!chapters && !(chapterId in chapters)
+    })
+    if (missing) ids?.forEach(recordStore.loadChapterNames)
+  },
+)
+
+/* A practice of favorites is named as a whole: it has no course. A moved chapter is shown
+   with the course it is in now */
+function courseName(record: PracticeRecord) {
+  const courseId = chapterOf(record)?.courseId ?? record.courseId
   if (courseId === null) return t('history.favorites')
   if (!courseStore.loaded) return '…'
   return courseStore.courses.find(({ id }) => id === courseId)?.name ?? t('history.deletedCourse')
 }
 
 /* Empty for favorites */
-function chapterName({ courseId, chapterId }: PracticeRecord) {
-  if (courseId === null) return ''
-  if (chapterId === null) return t('history.incorrectWords')
-  const names = recordStore.chapterNames[courseId]
-  if (!names) return '…'
-  return names[chapterId] ?? t('history.deletedChapter')
+function chapterName(record: PracticeRecord) {
+  if (record.courseId === null) return ''
+  if (record.chapterId === null) return t('history.incorrectWords')
+  const chapter = chapterOf(record)
+  if (chapter === undefined) return '…'
+  return chapter?.name ?? t('history.deletedChapter')
 }
 
 const title = (record: PracticeRecord) => [courseName(record), chapterName(record)].filter(Boolean).join(' · ')

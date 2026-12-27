@@ -56,3 +56,12 @@ export const removeFavorites = async (userId: string, questionIds: string[]) => 
     await batch.commit()
   }
 }
+
+/* The words whose chapter moved to another course */
+export const moveFavorites = async (userId: string, moves: Pick<FavoriteWord, 'id' | 'courseId'>[]) => {
+  for (let start = 0; start < moves.length; start += 500) {
+    const batch = writeBatch(db)
+    moves.slice(start, start + 500).forEach(({ id, courseId }) => batch.update(favoriteRef(userId, id), { courseId }))
+    await batch.commit()
+  }
+}
