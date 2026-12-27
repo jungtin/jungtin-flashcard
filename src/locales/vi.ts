@@ -12,7 +12,7 @@ const vi: typeof en = {
   course: {
     title: 'Khóa học', new: 'Khóa học mới', open: 'Vào học', createTitle: 'Tạo khóa học', updateTitle: 'Cập nhật khóa học',
     name: 'Tên', description: 'Mô tả', empty: 'Chưa có khóa học', emptyHint: 'Tạo khóa học đầu tiên để bắt đầu.',
-    removeTitle: 'Xóa "{name}"?', removeHint: 'Bạn sẽ không mở lại được khóa học này. Không thể hoàn tác.',
+    removeTitle: 'Xóa "{name}"?', removeHint: 'Bạn sẽ không mở lại được khóa học này. Không thể hoàn tác.', changeCover: 'Đổi hình',
   },
   chapter: {
     title: 'Chương', placeholder: 'Tên chương mới', updateTitle: 'Cập nhật chương', name: 'Tên',

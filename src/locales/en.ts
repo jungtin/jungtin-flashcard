@@ -10,6 +10,7 @@ const en = {
     title: 'Courses', new: 'New course', open: "Let's go", createTitle: 'Create course', updateTitle: 'Update course',
     name: 'Name', description: 'Description', empty: 'No courses yet', emptyHint: 'Create your first course to start learning.',
     removeTitle: 'Remove "{name}"?', removeHint: 'The course will no longer be available. This cannot be undone.',
+    changeCover: 'Change picture',
   },
   chapter: {
     title: 'Chapters', placeholder: 'New chapter name', updateTitle: 'Update chapter', name: 'Name',

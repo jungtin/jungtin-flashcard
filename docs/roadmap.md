@@ -434,3 +434,5 @@ Files: `CmpChapterList.vue`, a new page, the list and its logic shared with the 
 Added to the same pull request at the owner's request:
 
 - A course card lifts on hover, like a chapter.
+- A button on each course card picks another picture with GIPHY's random endpoint, about the course name
+  if it has one, otherwise any. Only the owner sees it, because only the owner can write a course.
