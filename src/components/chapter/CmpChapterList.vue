@@ -6,6 +6,7 @@ import { useVuelidate } from '@vuelidate/core'
 import { required } from '@vuelidate/validators'
 import { Plus, Search } from '@lucide/vue'
 import ModalChapter from '@/components/chapter/ModalChapter.vue'
+import ModalMoveChapter from '@/components/chapter/ModalMoveChapter.vue'
 import UIChapterItem from '@/components/chapter/UIChapterItem.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
 import { Button } from '@/components/ui/button'
@@ -31,6 +32,7 @@ const countStore = usePracticeCountStore()
 const route = useRoute()
 const router = useRouter()
 const modal = useTemplateRef<InstanceType<typeof ModalChapter>>('chapterModal')
+const moveDialog = useTemplateRef<InstanceType<typeof ModalMoveChapter>>('moveModal')
 const confirmDialog = useTemplateRef<InstanceType<typeof ConfirmDialog>>('confirm')
 
 const search = ref('')
@@ -123,10 +125,12 @@ function confirmRemove(chapter: Chapter) {
         :movable="!query"
         @edit="modal?.open(chapter)"
         @remove="confirmRemove(chapter)"
+        @transfer="moveDialog?.open(chapter)"
         @move="chapterStore.move(chapter.id, $event)"
       />
     </ul>
     <ModalChapter ref="chapterModal" />
+    <ModalMoveChapter ref="moveModal" />
     <ConfirmDialog ref="confirm" />
   </aside>
 </template>

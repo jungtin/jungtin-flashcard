@@ -18,7 +18,7 @@ holds everything a new session needs to know. Read [guidelines.md](guidelines.md
 | 9  | [Practice favorites](#pr-9-practice-favorites) | 8        | 7    | Done    |
 | 10 | [Favorites while practising](#pr-10-favorites-while-practising) | 9 | 8 | Done    |
 | 11 | [Practice count](#pr-11-practice-count)      | 4          | 8    | Done    |
-| 12 | [Move a chapter](#pr-12-move-a-chapter)      | 8, 11      | 9    | Planned |
+| 12 | [Move a chapter](#pr-12-move-a-chapter)      | 8, 11      | 9    | Done    |
 
 PRs in the same wave can run in parallel. Start a wave only after the previous one is merged.
 The numbers are not ticket numbers: ask the owner for the `FLASH-xx` of each pull request.
@@ -385,6 +385,11 @@ Firestore can't move a document, so copy it. Keep the ids of the chapter and its
 
 If step 2 or 3 fails, the old chapter is untouched and the user can try again. The ids are the same, so
 nothing is copied twice.
+
+As built, every write of the move is a `runTransaction` that first checks where the chapter is, so that a
+move started in another tab can't delete anything, and nothing stays queued while offline. Before
+step 2, questions left at the destination by an earlier attempt or move are deleted, so that removed
+words don't come back.
 
 What refers to the old course:
 

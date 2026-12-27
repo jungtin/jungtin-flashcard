@@ -17,6 +17,9 @@ const en = {
     search: 'Search chapters', searchPlaceholder: 'Search...', results: '{count} result | {count} results', noMatch: 'No chapters match your search',
     practised: 'Practised {count} time | Practised {count} times',
     moveUp: 'Move up', moveDown: 'Move down',
+    moveToCourse: 'Move to another course', moveTitle: 'Move "{name}"', moveHint: 'The chapter goes to the end of the course you pick.',
+    moveCourse: 'Course', moveCoursePick: 'Choose a course', moveNoCourse: 'There is no other course yet.', move: 'Move',
+    moving: 'Moving... Keep this page open.',
     removeTitle: 'Remove "{name}"?', removeHint: 'The chapter will no longer be available. This cannot be undone.',
   },
   question: {
@@ -76,8 +79,8 @@ const en = {
   },
   toast: {
     subject: { course: 'Course', chapter: 'Chapter', question: 'Question', questions: 'Questions', record: 'Practice result', favorite: 'Favorite' },
-    success: { create: '{subject} created', update: '{subject} updated', delete: '{subject} removed', save: '{subject} saved' },
-    error: { create: '{subject} could not be created', update: '{subject} could not be updated', delete: '{subject} could not be removed', save: '{subject} could not be saved' },
+    success: { create: '{subject} created', update: '{subject} updated', delete: '{subject} removed', save: '{subject} saved', move: '{subject} moved' },
+    error: { create: '{subject} could not be created', update: '{subject} could not be updated', delete: '{subject} could not be removed', save: '{subject} could not be saved', move: '{subject} could not be moved' },
   },
 }
 

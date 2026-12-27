@@ -59,8 +59,9 @@ onBeforeUnmount(questionStore.unsubscribe)
       </TabsList>
     </div>
     <TabsContent :value="current" class="pt-4">
-      <!-- the key gives every chapter a fresh component, so no state leaks between chapters -->
-      <router-view :key="chapterId" />
+      <!-- the key gives every chapter a fresh component, so no state leaks between chapters,
+           or between the courses a chapter moves between -->
+      <router-view :key="`${courseId}/${chapterId}`" />
     </TabsContent>
   </Tabs>
 </template>

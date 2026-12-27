@@ -20,6 +20,9 @@ const vi: typeof en = {
     search: 'Tìm chương', searchPlaceholder: 'Tìm kiếm...', results: '{count} kết quả', noMatch: 'Không có chương nào khớp',
     practised: 'Đã luyện {count} lần',
     moveUp: 'Chuyển lên', moveDown: 'Chuyển xuống',
+    moveToCourse: 'Chuyển sang khóa khác', moveTitle: 'Chuyển "{name}"', moveHint: 'Chương sẽ nằm ở cuối khóa học bạn chọn.',
+    moveCourse: 'Khóa học', moveCoursePick: 'Chọn khóa học', moveNoCourse: 'Chưa có khóa học nào khác.', move: 'Chuyển',
+    moving: 'Đang chuyển... Đừng đóng trang này.',
     removeTitle: 'Xóa "{name}"?', removeHint: 'Bạn sẽ không mở lại được chương này. Không thể hoàn tác.',
   },
   question: {
@@ -79,8 +82,8 @@ const vi: typeof en = {
   },
   toast: {
     subject: { course: 'khóa học', chapter: 'chương', question: 'câu hỏi', questions: 'các câu hỏi', record: 'kết quả luyện tập', favorite: 'từ yêu thích' },
-    success: { create: 'Đã tạo {subject}', update: 'Đã cập nhật {subject}', delete: 'Đã xóa {subject}', save: 'Đã lưu {subject}' },
-    error: { create: 'Không tạo được {subject}', update: 'Không cập nhật được {subject}', delete: 'Không xóa được {subject}', save: 'Không lưu được {subject}' },
+    success: { create: 'Đã tạo {subject}', update: 'Đã cập nhật {subject}', delete: 'Đã xóa {subject}', save: 'Đã lưu {subject}', move: 'Đã chuyển {subject}' },
+    error: { create: 'Không tạo được {subject}', update: 'Không cập nhật được {subject}', delete: 'Không xóa được {subject}', save: 'Không lưu được {subject}', move: 'Không chuyển được {subject}' },
   },
 }
 

@@ -1,6 +1,20 @@
-import { addDoc, collection, deleteDoc, deleteField, doc, getDocFromServer, onSnapshot, updateDoc, writeBatch } from 'firebase/firestore'
-import type { DocumentSnapshot, FirestoreError, Unsubscribe } from 'firebase/firestore'
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  deleteField,
+  doc,
+  getDocFromServer,
+  getDocsFromServer,
+  onSnapshot,
+  runTransaction,
+  updateDoc,
+  writeBatch,
+} from 'firebase/firestore'
+import type { DocumentSnapshot, FirestoreError, Transaction, Unsubscribe } from 'firebase/firestore'
 import type { Question, QuestionData } from '@/types'
+import { requireChapterAt } from '@/services/chapter-repository'
+import type { ChapterPlace } from '@/services/chapter-repository'
 import { db } from '@/services/firebase'
 
 const questionsRef = (courseId: string, chapterId: string) =>
@@ -49,3 +63,38 @@ export const updateQuestion = (
 
 export const deleteQuestion = (courseId: string, chapterId: string, questionId: string) =>
   deleteDoc(questionRef(courseId, chapterId, questionId))
+
+/* A question as it is stored, to be written again under the same id */
+export interface StoredQuestion {
+  id: string
+  data: QuestionData
+}
+
+export const fetchStoredQuestions = async (courseId: string, chapterId: string): Promise<StoredQuestion[]> =>
+  (await getDocsFromServer(questionsRef(courseId, chapterId))).docs.map((snapshot) => ({
+    id: snapshot.id,
+    data: snapshot.data() as QuestionData,
+  }))
+
+/* The question writes of a chapter move. A transaction takes at most 500 writes, and each one
+   first checks where the chapter is, so that an outdated move changes nothing. It also fails
+   when offline, so no write is left waiting to overtake a later move */
+async function inGuardedGroups<T>(items: T[], place: ChapterPlace, write: (transaction: Transaction, item: T) => void) {
+  for (let start = 0; start < items.length; start += 500) {
+    await runTransaction(db, async (transaction) => {
+      await requireChapterAt(transaction, place)
+      items.slice(start, start + 500).forEach((item) => write(transaction, item))
+    })
+  }
+}
+
+/* Replaces whole documents, so a field removed since an earlier copy doesn't stay */
+export const copyQuestions = (courseId: string, questions: StoredQuestion[], place: ChapterPlace) =>
+  inGuardedGroups(questions, place, (transaction, { id, data }) =>
+    transaction.set(questionRef(courseId, place.chapterId, id), data),
+  )
+
+export const deleteQuestions = (courseId: string, questionIds: string[], place: ChapterPlace) =>
+  inGuardedGroups(questionIds, place, (transaction, id) =>
+    transaction.delete(questionRef(courseId, place.chapterId, id)),
+  )

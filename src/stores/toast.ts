@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { toast } from 'vue-sonner'
 import { i18n } from '@/i18n'
 
-export type ToastAction = 'create' | 'update' | 'delete' | 'save'
+export type ToastAction = 'create' | 'update' | 'delete' | 'save' | 'move'
 export type ToastSubject = 'course' | 'chapter' | 'question' | 'questions' | 'record' | 'favorite'
 
 export const useToastStore = defineStore('toast', () => {

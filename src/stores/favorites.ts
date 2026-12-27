@@ -1,7 +1,7 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { fetchChaptersFromServer } from '@/services/chapter-repository'
-import { fetchCourse } from '@/services/course-repository'
+import { fetchCourse, fetchCoursesFromServer } from '@/services/course-repository'
 import * as repository from '@/services/favorite-repository'
 import { fetchQuestion } from '@/services/question-repository'
 import { useAuthStore } from '@/stores/auth'
@@ -58,18 +58,21 @@ export const useFavoriteStore = defineStore('favorites', () => {
     return toast.run('save', 'favorite', write, { quiet: true })
   }
 
-  /* The words of these favorites, read once. Those whose word no longer exists are removed */
+  /* The words of these favorites, read once. Those whose word no longer exists are removed,
+     and those whose chapter moved are pointed at its new course */
   async function loadDetails(list: FavoriteWord[]) {
     const userId = authStore.user?.id
     if (!userId) return {}
-    const { found, gone } = await findFavorites(list, {
+    const { found, gone, moved } = await findFavorites(list, {
+      courses: fetchCoursesFromServer,
       course: fetchCourse,
       chapters: fetchChaptersFromServer,
       question: fetchQuestion,
     })
     /* not awaited: the page doesn't depend on it, and the next visit tries again */
-    if (gone.length && authStore.user?.id === userId) {
-      repository.removeFavorites(userId, gone).catch(console.error)
+    if (authStore.user?.id === userId) {
+      if (gone.length) repository.removeFavorites(userId, gone).catch(console.error)
+      if (moved.length) repository.moveFavorites(userId, moved).catch(console.error)
     }
     return found
   }

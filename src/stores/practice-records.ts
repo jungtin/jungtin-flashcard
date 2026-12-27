@@ -5,6 +5,7 @@ import * as repository from '@/services/practice-repository'
 import { useAuthStore } from '@/stores/auth'
 import { usePracticeCountStore } from '@/stores/practice-counts'
 import { useToastStore } from '@/stores/toast'
+import type { ChapterNames } from '@/utils/chapter-location'
 import type { PracticeRecord, PracticeResult } from '@/types'
 import type { Unsubscribe } from 'firebase/firestore'
 
@@ -28,8 +29,7 @@ export const usePracticeRecordStore = defineStore('practiceRecords', () => {
   const loaded = ref(false)
   const failed = ref(false)
   const hasMore = ref(false)
-  /* Chapter names by course id, then chapter id. A course is missing until its chapters are read */
-  const chapterNames = shallowRef<Record<string, Record<string, string>>>({})
+  const chapterNames = shallowRef<ChapterNames>({})
   const requested = new Set<string>()
   let pageSize = PAGE_SIZE
   let stop: Unsubscribe | null = null
@@ -137,5 +137,19 @@ export const usePracticeRecordStore = defineStore('practiceRecords', () => {
     { flush: 'sync' },
   )
 
-  return { saves, session, history, loaded, failed, hasMore, chapterNames, save, retry, subscribe, unsubscribe, loadMore }
+  return {
+    saves,
+    session,
+    history,
+    loaded,
+    failed,
+    hasMore,
+    chapterNames,
+    loadChapterNames,
+    save,
+    retry,
+    subscribe,
+    unsubscribe,
+    loadMore,
+  }
 })

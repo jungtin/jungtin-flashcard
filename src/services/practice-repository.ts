@@ -13,7 +13,13 @@ import {
   updateDoc,
   where,
 } from 'firebase/firestore'
-import type { DocumentSnapshot, FirestoreError, QueryDocumentSnapshot, Unsubscribe } from 'firebase/firestore'
+import type {
+  DocumentSnapshot,
+  FirestoreError,
+  QueryDocumentSnapshot,
+  Transaction,
+  Unsubscribe,
+} from 'firebase/firestore'
 import type { IncorrectWordMap, PracticeRecord } from '@/types'
 import { db } from '@/services/firebase'
 import { updateIncorrectWords } from '@/utils/incorrect-words'
@@ -64,6 +70,26 @@ export const saveRecord = (userId: string, { id, startedAt, finishedAt, ...data 
     transaction.set(recordRef, stored)
     if (listRef && words) transaction.set(listRef, { words: updateIncorrectWords(words, data.words) })
   })
+}
+
+/* Part of the transaction that moves a chapter: its incorrect words go to the list of the new
+   course. Reads now and returns the writes */
+export async function prepareIncorrectWordMove(
+  transaction: Transaction,
+  userId: string,
+  { chapterId, fromId, toId }: { chapterId: string; fromId: string; toId: string },
+) {
+  const words = toWords(await transaction.get(incorrectRef(userId, fromId)))
+  const moved = Object.entries(words).filter(([, word]) => word.chapterId === chapterId)
+
+  return () => {
+    if (!moved.length) return
+    transaction.update(
+      incorrectRef(userId, fromId),
+      Object.fromEntries(moved.map(([id]) => [`words.${id}`, deleteField()])),
+    )
+    transaction.set(incorrectRef(userId, toId), { words: Object.fromEntries(moved) }, { merge: true })
+  }
 }
 
 /* How often a chapter was practised. Filtered by the chapter only, so that the count stays

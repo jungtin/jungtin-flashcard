@@ -1,4 +1,4 @@
-import { addDoc, collection, deleteDoc, doc, getDocFromServer, onSnapshot, updateDoc } from 'firebase/firestore'
+import { addDoc, collection, deleteDoc, doc, getDocFromServer, getDocsFromServer, onSnapshot, updateDoc } from 'firebase/firestore'
 import type { DocumentSnapshot, FirestoreError, Unsubscribe } from 'firebase/firestore'
 import type { Course, CourseData } from '@/types'
 import { db } from '@/services/firebase'
@@ -23,6 +23,8 @@ export const fetchCourse = async (courseId: string) => {
   const snapshot = await getDocFromServer(courseRef(courseId))
   return snapshot.exists() ? toModel(snapshot) : null
 }
+
+export const fetchCoursesFromServer = async () => (await getDocsFromServer(coursesRef())).docs.map(toModel)
 
 export const createCourse = (data: CourseData) => addDoc(coursesRef(), data)
 export const updateCourse = (courseId: string, data: CourseData) => updateDoc(courseRef(courseId), data)
