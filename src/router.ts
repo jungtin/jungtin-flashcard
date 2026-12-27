@@ -3,6 +3,7 @@ import NProgress from 'nprogress'
 
 import ViewCourse from '@/components/course/ViewCourse.vue'
 import ViewCourseDetail from '@/components/course/ViewCourseDetail.vue'
+import CmpFavoritePractice from '@/components/favorite/CmpFavoritePractice.vue'
 import ViewFavorites from '@/components/favorite/ViewFavorites.vue'
 import ViewHistory from '@/components/practice/ViewHistory.vue'
 import ViewQuestion from '@/components/question/ViewQuestion.vue'
@@ -16,7 +17,13 @@ const routes = [
   { name: 'home', path: '/', redirect: { name: 'courses' } },
   { name: 'courses', path: '/courses', component: ViewCourse },
   { name: 'history', path: '/history', component: ViewHistory },
-  { name: 'favorites', path: '/favorites', component: ViewFavorites },
+  {
+    name: 'favorites',
+    path: '/favorites',
+    component: ViewFavorites,
+    /* a child, so that the selection is still there after going back to the list */
+    children: [{ name: 'favorites-practice', path: 'practice', component: CmpFavoritePractice }],
+  },
   {
     name: 'course-detail',
     path: '/courses/:courseId',

@@ -46,7 +46,7 @@ export const usePracticeRecordStore = defineStore('practiceRecords', () => {
   }
 
   /* Returns the id of the record, or null for a visitor, whose practice is not saved */
-  function save(courseId: string, chapterId: string | null, result: PracticeResult) {
+  function save(courseId: string | null, chapterId: string | null, result: PracticeResult) {
     const userId = authStore.user?.id
     if (!userId) return null
     const record = { ...result, id: repository.newRecordId(userId), courseId, chapterId }
@@ -88,7 +88,8 @@ export const usePracticeRecordStore = defineStore('practiceRecords', () => {
         hasMore.value = records.length > pageSize
         history.value = records.slice(0, pageSize)
         loaded.value = true
-        history.value.forEach((record) => loadChapterNames(record.courseId))
+        /* favorites have no course, so no chapter names to read */
+        history.value.forEach(({ courseId }) => courseId !== null && loadChapterNames(courseId))
       },
       (error) => {
         console.error(error)
