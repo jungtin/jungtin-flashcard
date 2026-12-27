@@ -1,6 +1,6 @@
 # Roadmap
 
-The next features, split into nine pull requests. Each one is built in its own session, so this file
+The next features, split into twelve pull requests. Each one is built in its own session, so this file
 holds everything a new session needs to know. Read [guidelines.md](guidelines.md) first.
 
 ## Status
@@ -16,6 +16,9 @@ holds everything a new session needs to know. Read [guidelines.md](guidelines.md
 | 7  | [Phrase](#pr-7-phrase)                       | -          | 5    | Done    |
 | 8  | [Favorite words](#pr-8-favorite-words)       | 7          | 6    | Done    |
 | 9  | [Practice favorites](#pr-9-practice-favorites) | 8        | 7    | Done    |
+| 10 | [Favorites while practising](#pr-10-favorites-while-practising) | 9 | 8 | Planned |
+| 11 | [Practice count](#pr-11-practice-count)      | 4          | 8    | Planned |
+| 12 | [Move a chapter](#pr-12-move-a-chapter)      | 8, 11      | 9    | Planned |
 
 PRs in the same wave can run in parallel. Start a wave only after the previous one is merged.
 The numbers are not ticket numbers: ask the owner for the `FLASH-xx` of each pull request.
@@ -50,6 +53,10 @@ Chosen by the owner:
 - **Phrases are pasted in column G** of the bulk add, and can be edited in the preview.
 - **A practice of favorites can mix words from several courses.** The user picks the words. It never means
   all of them by default.
+- **A word can be starred on the practice card** once it is graded.
+- **A chapter can be practised with its favorite words only**, through a checkbox before the practice.
+- **A practised chapter looks different** and shows how often it was practised.
+- **A chapter can be moved to another course.**
 
 Defaults, which the owner may still change:
 
@@ -61,6 +68,11 @@ Defaults, which the owner may still change:
 - Visitors see neither the stars nor the Favorites page.
 - A star that was saved shows no toast, only a failure does. This is an exception to the rule in
   [guidelines.md](guidelines.md) about `useToastStore().run`.
+- The star on the card shows after every outcome, not only after an incorrect answer. A completed word leaves
+  the word list, so the card is the last place to star it.
+- Practising only the favorites of a chapter counts as a practice of that chapter.
+- When a chapter moves, its incorrect words move along for the owner only. The security rules don't let the
+  owner write other users' data, so they lose those entries and build them up again by practising.
 
 ## Data model
 
@@ -117,6 +129,8 @@ interface FavoriteWord {
 
 The number of incorrect answers is always `seen - correct`, so it is not stored. Firestore rejects
 `undefined`: leave out `wordForm` or `phrase` when a question has none.
+
+PRs 10 to 12 do not change the data model.
 
 PR 2 produces the practice result in memory. PR 4 saves it and PR 5 derives the incorrect words from it.
 
@@ -306,3 +320,83 @@ Files: `types.ts`, a new `favorite-repository.ts` and store, a star component, a
 
 Files: `types.ts`, `practice-repository.ts`, `practice-records.ts`, `ViewHistory.vue`, the Favorites page, a
 new practice component, `router.ts`, locales.
+
+## PR 10: Favorites while practising
+
+Star on the card:
+
+- Show `CmpFavoriteStar` on the practice card once the word is graded, whether correct, incorrect, skipped or
+  timed out. Never before: the card should not distract while the user answers.
+- It belongs to `CmpPractice.vue`, so every kind of practice gets it. Visitors don't see it.
+- The card is then green or red with white text. The star needs colours that are readable there, and the
+  filled and outlined icons must still tell the two states apart.
+- Clicking it must not take the focus from the answer input, change the timers or go to the next word.
+
+Only favorite words:
+
+- A checkbox "Only favorite words (n)" in the settings dialog, only when practising a chapter. `n` is the
+  number of favorites in that chapter. Hide it from visitors, and disable it at 0 or until the favorites are
+  loaded. It is off by default.
+- When it is on, the practice contains only the starred words of the chapter. The words are picked when the
+  practice starts: changing a star during it neither adds nor removes a word.
+- "Practice again" opens the dialog with the same choice, unless no favorite is left.
+- The choice is not part of `PracticeSettings` and is not saved. The record keeps its `courseId` and
+  `chapterId`, and the incorrect words are updated as in any practice of a chapter.
+
+`CmpPracticeSettings.vue` is shared with the other practices, which must not show the checkbox.
+
+Files: `CmpPractice.vue`, `CmpPracticeSettings.vue`, `CmpQuestionPractice.vue`, `CmpFavoriteStar.vue`, a function
+in `src/utils/` with tests, locales.
+
+## PR 11: Practice count
+
+- Count the user's own saved records of each chapter. Unfinished practices are not saved, so they don't
+  count, and neither do practices of incorrect words or of the Favorites page, which have no chapter.
+- Use `getCountFromServer` on `practiceRecords` where `chapterId` equals the chapter: one query per chapter
+  when a course opens. Earlier practices count at once, without a new field. Do not filter by `courseId`,
+  so that the count survives [PR 12](#pr-12-move-a-chapter).
+- After a practice of the chapter is saved, read its count again. A count is not a listener, so nothing else
+  updates it.
+- Never practised: the item looks as it does today. Practised: a light `secondary` background, and a small
+  icon with the number in the top right corner. The selected chapter keeps its `primary` background, and the
+  number must be readable on it. A long title must not run under the number.
+- Give the number a label for screen readers.
+- Visitors see no counts. While counts load, or when they can't be read, show the default look and no error:
+  "0" would be wrong. Clear them when the user or the course changes, and ignore answers that arrive late.
+
+Files: `practice-repository.ts`, `practice-records.ts` or a new store, `CmpChapterList.vue`, `UIChapterItem.vue`,
+`ViewCourseDetail.vue`, locales, `docs/design-system.md`.
+
+## PR 12: Move a chapter
+
+- A button beside edit and remove on each chapter, for the owner only. Its label is "Move to another course",
+  because the arrows already move a chapter within its course.
+- It opens a dialog to pick one of the other courses. The chapter goes to the end of that course. When the
+  open chapter was moved, go to it in its new course.
+
+Firestore can't move a document, so copy it. Keep the ids of the chapter and its questions, in this order:
+
+1. Read the questions, and the chapters of both courses, from the server.
+2. Copy the questions to the new course, at most 500 per batch. Nobody sees them yet, because their chapter
+   doesn't exist there.
+3. In one batch: create the chapter there, link it in, close the gap in the old course and delete the old
+   chapter. Move the owner's incorrect words of this chapter to the list of the new course here too.
+4. Delete the old questions. If this fails, they stay behind unseen, as they do when a chapter is removed.
+
+If step 2 or 3 fails, the old chapter is untouched and the user can try again. The ids are the same, so
+nothing is copied twice.
+
+What refers to the old course:
+
+- **Favorites:** `findFavorites` would take the words for removed and **delete the stars of every user**. When
+  a chapter is missing from its stored course, look for its id in the other courses before giving up, then
+  correct the `courseId` of the favorite. Remove a favorite only when no course has the chapter.
+- **History:** find a missing chapter in the other courses in the same way, instead of showing it as deleted.
+- **Last played chapter:** an entry in `localStorage` that no longer matches is already ignored.
+
+Test the favorites lookup and the link changes in `src/utils/`, and the order of the writes with a fake
+Firestore. Trying it for real changes the owner's data, so ask first.
+
+Files: `chapter-repository.ts`, `question-repository.ts`, `practice-repository.ts`, `favorite-repository.ts`,
+`chapters.ts`, `favorites.ts`, `practice-records.ts`, `src/utils/favorites.ts`, `src/utils/chapter-order.ts`,
+`CmpChapterList.vue`, `UIChapterItem.vue`, a new dialog, `ViewHistory.vue`, locales.
