@@ -90,10 +90,11 @@ export interface PracticeResult {
   words: PracticeWord[]
 }
 
-/* A saved practice. `chapterId` is null when practising incorrect words */
+/* A saved practice. `chapterId` is null when practising incorrect words or favorites */
 export interface PracticeRecord extends PracticeResult {
   id: string
-  courseId: string
+  /* null when practising favorites, which can come from several courses */
+  courseId: string | null
   chapterId: string | null
 }
 

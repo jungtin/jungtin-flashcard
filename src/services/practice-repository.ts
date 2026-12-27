@@ -42,8 +42,9 @@ function toModel(snapshot: QueryDocumentSnapshot): PracticeRecord {
 
 export const newRecordId = (userId: string) => doc(recordsRef(userId)).id
 
-/* Saves the record and updates the list of incorrect words, both or neither. The id is chosen
-   beforehand: when an earlier attempt did reach the server, nothing is counted a second time.
+/* Saves the record and updates the list of incorrect words, both or neither. A practice of
+   favorites has no course, so no list to update. The id is chosen beforehand: when an earlier
+   attempt did reach the server, nothing is counted a second time.
    Unlike a plain write, a transaction fails when offline */
 export const saveRecord = (userId: string, { id, startedAt, finishedAt, ...data }: PracticeRecord) => {
   const stored: StoredRecord = {
@@ -52,13 +53,14 @@ export const saveRecord = (userId: string, { id, startedAt, finishedAt, ...data 
     finishedAt: Timestamp.fromMillis(finishedAt),
   }
   const recordRef = doc(recordsRef(userId), id)
-  const listRef = incorrectRef(userId, data.courseId)
+  const listRef = data.courseId === null ? null : incorrectRef(userId, data.courseId)
 
   return runTransaction(db, async (transaction) => {
     if ((await transaction.get(recordRef)).exists()) return
-    const words = toWords(await transaction.get(listRef))
+    /* every read has to come before the first write */
+    const words = listRef && toWords(await transaction.get(listRef))
     transaction.set(recordRef, stored)
-    transaction.set(listRef, { words: updateIncorrectWords(words, data.words) })
+    if (listRef && words) transaction.set(listRef, { words: updateIncorrectWords(words, data.words) })
   })
 }
 

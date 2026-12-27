@@ -56,6 +56,7 @@ const en = {
     signIn: 'Sign in to keep a history of your practices.', loading: 'Loading...', loadFailed: 'The history could not be loaded.',
     more: 'Load more', details: 'Details', course: 'Course', chapter: 'Chapter', started: 'Started', finished: 'Finished',
     deletedCourse: 'Deleted course', deletedChapter: 'Deleted chapter', incorrectWords: 'Incorrect words',
+    favorites: 'Favorites',
     unsaved: 'Not saved yet',
   },
   result: {
@@ -69,6 +70,8 @@ const en = {
     nav: 'Favorites', title: 'Favorite words', star: 'Favorite: {word}', loading: 'Loading...',
     loadFailed: 'Your favorite words could not be loaded.', signIn: 'Sign in to keep your favorite words.',
     empty: 'No favorite words yet', emptyHint: 'Click the star beside a word and it shows up here.',
+    course: 'Course', allCourses: 'All courses', selectAll: 'Select all', practice: 'Practice ({count})',
+    back: 'Back to favorites',
   },
   toast: {
     subject: { course: 'Course', chapter: 'Chapter', question: 'Question', questions: 'Questions', record: 'Practice result', favorite: 'Favorite' },

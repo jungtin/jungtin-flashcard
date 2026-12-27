@@ -59,6 +59,7 @@ const vi: typeof en = {
     signIn: 'Đăng nhập để lưu lịch sử luyện tập.', loading: 'Đang tải...', loadFailed: 'Không tải được lịch sử.',
     more: 'Tải thêm', details: 'Chi tiết', course: 'Khóa học', chapter: 'Chương', started: 'Bắt đầu', finished: 'Kết thúc',
     deletedCourse: 'Khóa học đã xóa', deletedChapter: 'Chương đã xóa', incorrectWords: 'Từ hay sai',
+    favorites: 'Từ yêu thích',
     unsaved: 'Chưa lưu được',
   },
   result: {
@@ -72,6 +73,8 @@ const vi: typeof en = {
     nav: 'Yêu thích', title: 'Từ yêu thích', star: 'Yêu thích: {word}', loading: 'Đang tải...',
     loadFailed: 'Không tải được các từ yêu thích.', signIn: 'Đăng nhập để lưu từ yêu thích.',
     empty: 'Chưa có từ yêu thích', emptyHint: 'Bấm ngôi sao bên cạnh một từ, từ đó sẽ hiện ở đây.',
+    course: 'Khóa học', allCourses: 'Tất cả khóa học', selectAll: 'Chọn tất cả', practice: 'Luyện tập ({count})',
+    back: 'Về danh sách từ yêu thích',
   },
   toast: {
     subject: { course: 'khóa học', chapter: 'chương', question: 'câu hỏi', questions: 'các câu hỏi', record: 'kết quả luyện tập', favorite: 'từ yêu thích' },

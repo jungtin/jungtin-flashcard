@@ -38,17 +38,23 @@ onBeforeUnmount(() => {
 const dateFormat = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle: 'short', timeStyle: 'medium' }))
 const formatTime = (ms: number) => dateFormat.value.format(ms)
 
+/* A practice of favorites is named as a whole: it has no course */
 function courseName({ courseId }: PracticeRecord) {
+  if (courseId === null) return t('history.favorites')
   if (!courseStore.loaded) return '…'
   return courseStore.courses.find(({ id }) => id === courseId)?.name ?? t('history.deletedCourse')
 }
 
+/* Empty for favorites */
 function chapterName({ courseId, chapterId }: PracticeRecord) {
+  if (courseId === null) return ''
   if (chapterId === null) return t('history.incorrectWords')
   const names = recordStore.chapterNames[courseId]
   if (!names) return '…'
   return names[chapterId] ?? t('history.deletedChapter')
 }
+
+const title = (record: PracticeRecord) => [courseName(record), chapterName(record)].filter(Boolean).join(' · ')
 
 const failedSaves = computed(() => recordStore.saves.filter(({ status }) => status === 'failed'))
 </script>
@@ -95,7 +101,7 @@ const failedSaves = computed(() => recordStore.saves.filter(({ status }) => stat
           <li v-for="record in recordStore.history" :key="record.id" class="flex flex-wrap items-center gap-x-8 gap-y-2 p-4 text-sm">
             <div class="min-w-0 flex-1 basis-60 wrap-break-word">
               <p class="font-medium">{{ courseName(record) }}</p>
-              <p class="text-muted-foreground">{{ chapterName(record) }}</p>
+              <p v-if="chapterName(record)" class="text-muted-foreground">{{ chapterName(record) }}</p>
             </div>
             <dl class="grid grid-cols-[auto_auto] gap-x-3 tabular-nums">
               <dt class="text-muted-foreground">{{ t('history.started') }}</dt>
@@ -120,7 +126,7 @@ const failedSaves = computed(() => recordStore.saves.filter(({ status }) => stat
     <Dialog :open="!!opened" @update:open="openId = null">
       <DialogScrollContent v-if="opened" class="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{{ courseName(opened) }} · {{ chapterName(opened) }}</DialogTitle>
+          <DialogTitle>{{ title(opened) }}</DialogTitle>
           <DialogDescription>
             {{ formatTime(opened.startedAt) }} – {{ formatTime(opened.finishedAt) }}
           </DialogDescription>

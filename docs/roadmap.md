@@ -15,7 +15,7 @@ holds everything a new session needs to know. Read [guidelines.md](guidelines.md
 | 6  | [Correct streak](#pr-6-correct-streak)       | 2          | 3    | Done    |
 | 7  | [Phrase](#pr-7-phrase)                       | -          | 5    | Done    |
 | 8  | [Favorite words](#pr-8-favorite-words)       | 7          | 6    | Done    |
-| 9  | [Practice favorites](#pr-9-practice-favorites) | 8        | 7    | Planned |
+| 9  | [Practice favorites](#pr-9-practice-favorites) | 8        | 7    | Done    |
 
 PRs in the same wave can run in parallel. Start a wave only after the previous one is merged.
 The numbers are not ticket numbers: ask the owner for the `FLASH-xx` of each pull request.
