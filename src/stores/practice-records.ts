@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { fetchChapters } from '@/services/chapter-repository'
 import * as repository from '@/services/practice-repository'
 import { useAuthStore } from '@/stores/auth'
+import { usePracticeCountStore } from '@/stores/practice-counts'
 import { useToastStore } from '@/stores/toast'
 import type { PracticeRecord, PracticeResult } from '@/types'
 import type { Unsubscribe } from 'firebase/firestore'
@@ -18,6 +19,7 @@ export const PAGE_SIZE = 20
 export const usePracticeRecordStore = defineStore('practiceRecords', () => {
   const authStore = useAuthStore()
   const toast = useToastStore()
+  const countStore = usePracticeCountStore()
   /* The practices finished since the app was opened. A failed one stays until it is saved */
   const saves = shallowRef<RecordSave[]>([])
   /* Grows when someone leaves their account, so that a running practice starts over */
@@ -43,6 +45,8 @@ export const usePracticeRecordStore = defineStore('practiceRecords', () => {
     /* offline this fails after a few attempts, and the user can try again */
     const ok = await toast.run('save', 'record', () => repository.saveRecord(item.userId, item.record))
     setStatus(id, ok ? 'saved' : 'failed')
+    const { chapterId } = item.record
+    if (ok && chapterId !== null) countStore.refresh(chapterId)
   }
 
   /* Returns the id of the record, or null for a visitor, whose practice is not saved */

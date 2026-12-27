@@ -17,7 +17,7 @@ holds everything a new session needs to know. Read [guidelines.md](guidelines.md
 | 8  | [Favorite words](#pr-8-favorite-words)       | 7          | 6    | Done    |
 | 9  | [Practice favorites](#pr-9-practice-favorites) | 8        | 7    | Done    |
 | 10 | [Favorites while practising](#pr-10-favorites-while-practising) | 9 | 8 | Done    |
-| 11 | [Practice count](#pr-11-practice-count)      | 4          | 8    | Planned |
+| 11 | [Practice count](#pr-11-practice-count)      | 4          | 8    | Done    |
 | 12 | [Move a chapter](#pr-12-move-a-chapter)      | 8, 11      | 9    | Planned |
 
 PRs in the same wave can run in parallel. Start a wave only after the previous one is merged.

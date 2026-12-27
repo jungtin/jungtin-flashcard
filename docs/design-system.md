@@ -24,6 +24,8 @@ The correct streak has two tokens of its own, used only for its flame and sparks
   are the only colours outside the five above. Keep red and green out of them.
 - Correct is green (`success`), wrong is red (`destructive`). Always add an icon or text too,
   because not everyone can tell the two apart.
+- A practised chapter has a `secondary` background and, in its top right corner, an icon with the number
+  of practices. The selected chapter stays `primary`, and the number takes its white text.
 - Do not use `persimmon` for errors. It is too close to red.
 - Do not put white text on `wasabi`, `cool-blue` or `persimmon`: the contrast is too low.
 - Course covers show a still picture from GIPHY. Without one, they show the colour from
