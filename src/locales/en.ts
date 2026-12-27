@@ -65,8 +65,13 @@ const en = {
     signIn: 'Sign in to save your next practices.', notSaved: 'This practice was finished before you signed in, so it is not saved.',
     saving: 'Saving your result...', saved: 'Result saved.', saveFailed: 'Your result is not saved yet.', retry: 'Try again',
   },
+  favorite: {
+    nav: 'Favorites', title: 'Favorite words', star: 'Favorite: {word}', loading: 'Loading...',
+    loadFailed: 'Your favorite words could not be loaded.', signIn: 'Sign in to keep your favorite words.',
+    empty: 'No favorite words yet', emptyHint: 'Click the star beside a word and it shows up here.',
+  },
   toast: {
-    subject: { course: 'Course', chapter: 'Chapter', question: 'Question', questions: 'Questions', record: 'Practice result' },
+    subject: { course: 'Course', chapter: 'Chapter', question: 'Question', questions: 'Questions', record: 'Practice result', favorite: 'Favorite' },
     success: { create: '{subject} created', update: '{subject} updated', delete: '{subject} removed', save: '{subject} saved' },
     error: { create: '{subject} could not be created', update: '{subject} could not be updated', delete: '{subject} could not be removed', save: '{subject} could not be saved' },
   },

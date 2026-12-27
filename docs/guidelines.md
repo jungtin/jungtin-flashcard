@@ -54,6 +54,8 @@ Every agent must follow this file when generating or modifying code or documenta
 - Do not copy write results into state by hand. The listener updates it.
 - Use `writeBatch` for writes that depend on each other, such as chapter order.
 - Run writes through `useToastStore().run` so the user learns whether they succeeded.
+  Exception: starring a word shows no toast on success, only on failure, because the star already
+  shows the result. Pass `{ quiet: true }` for such writes.
 - Unsubscribe in `onBeforeUnmount`, not `onUnmounted`, which runs after the next component has
   already subscribed.
 - Forms inside modals use `useVuelidate` with `$stopPropagation: true`, otherwise the parent
@@ -93,6 +95,9 @@ Every agent must follow this file when generating or modifying code or documenta
   none, and remove the field when it is cleared.
 - `courses/{courseId}.gifId` is optional and holds a GIPHY id. Never store GIPHY URLs or pictures:
   their terms forbid it.
+- Favorite words are in `users/{uid}/favoriteWords/{questionId}`, one document per word, with
+  `courseId`, `chapterId` and `createdAt`. Removing a course or a chapter leaves what is inside
+  behind, so check that all of course, chapter and question still exist.
 - Chapters form a doubly linked list (`prevRefId`, `nextRefId`).
 - Do not change the data structure without approval. `npm run dev` connects to the real database.
 

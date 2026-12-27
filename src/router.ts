@@ -3,6 +3,7 @@ import NProgress from 'nprogress'
 
 import ViewCourse from '@/components/course/ViewCourse.vue'
 import ViewCourseDetail from '@/components/course/ViewCourseDetail.vue'
+import ViewFavorites from '@/components/favorite/ViewFavorites.vue'
 import ViewHistory from '@/components/practice/ViewHistory.vue'
 import ViewQuestion from '@/components/question/ViewQuestion.vue'
 import CmpQuestionListing from '@/components/question/CmpQuestionListing.vue'
@@ -15,6 +16,7 @@ const routes = [
   { name: 'home', path: '/', redirect: { name: 'courses' } },
   { name: 'courses', path: '/courses', component: ViewCourse },
   { name: 'history', path: '/history', component: ViewHistory },
+  { name: 'favorites', path: '/favorites', component: ViewFavorites },
   {
     name: 'course-detail',
     path: '/courses/:courseId',
@@ -29,7 +31,7 @@ const routes = [
         props: true,
         redirect: { name: 'question-listing' },
         children: [
-          { name: 'question-listing', path: 'listing', component: CmpQuestionListing },
+          { name: 'question-listing', path: 'listing', component: CmpQuestionListing, props: true },
           { name: 'question-modification', path: 'modification', component: CmpQuestionModification },
           { name: 'question-add-bulk', path: 'add-bulk', component: CmpQuestionAddBulk },
           { name: 'question-practice', path: 'practice', component: CmpQuestionPractice, props: true },

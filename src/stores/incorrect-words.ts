@@ -51,7 +51,7 @@ export const useIncorrectWordStore = defineStore('incorrectWords', () => {
     const found = await Promise.all(
       Object.entries(list).map(async ([id, { chapterId }]) => {
         const question = chapterIds.has(chapterId) ? await fetchQuestion(courseId, chapterId, id) : null
-        return { id, question: question && { ...question, chapterId } }
+        return { id, question: question && { ...question, courseId, chapterId } }
       }),
     )
 

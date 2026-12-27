@@ -41,7 +41,25 @@ export interface Question {
 
 /* A question in a practice, which can mix several chapters */
 export interface PracticeQuestion extends Question {
+  /* Only kept in memory, for the star. Saved records name their course themselves */
+  courseId: string
   chapterId: string
+}
+
+/* A starred word. The id is the question's, and `createdAt` is milliseconds since 1970 */
+export interface FavoriteWord {
+  id: string
+  /* A question can only be found through its course and chapter */
+  courseId: string
+  chapterId: string
+  createdAt: number
+}
+
+/* What the Favorites page shows beside a favorite */
+export interface FavoriteDetails {
+  question: Question
+  courseName: string
+  chapterName: string
 }
 
 export interface PracticeSettings {

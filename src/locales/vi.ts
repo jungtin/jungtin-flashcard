@@ -68,8 +68,13 @@ const vi: typeof en = {
     signIn: 'Đăng nhập để lưu các lần luyện tập tiếp theo.', notSaved: 'Lần luyện tập này hoàn thành trước khi bạn đăng nhập nên không được lưu.',
     saving: 'Đang lưu kết quả...', saved: 'Đã lưu kết quả.', saveFailed: 'Kết quả chưa được lưu.', retry: 'Thử lại',
   },
+  favorite: {
+    nav: 'Yêu thích', title: 'Từ yêu thích', star: 'Yêu thích: {word}', loading: 'Đang tải...',
+    loadFailed: 'Không tải được các từ yêu thích.', signIn: 'Đăng nhập để lưu từ yêu thích.',
+    empty: 'Chưa có từ yêu thích', emptyHint: 'Bấm ngôi sao bên cạnh một từ, từ đó sẽ hiện ở đây.',
+  },
   toast: {
-    subject: { course: 'khóa học', chapter: 'chương', question: 'câu hỏi', questions: 'các câu hỏi', record: 'kết quả luyện tập' },
+    subject: { course: 'khóa học', chapter: 'chương', question: 'câu hỏi', questions: 'các câu hỏi', record: 'kết quả luyện tập', favorite: 'từ yêu thích' },
     success: { create: 'Đã tạo {subject}', update: 'Đã cập nhật {subject}', delete: 'Đã xóa {subject}', save: 'Đã lưu {subject}' },
     error: { create: 'Không tạo được {subject}', update: 'Không cập nhật được {subject}', delete: 'Không xóa được {subject}', save: 'Không lưu được {subject}' },
   },

@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Check, Timer, X } from '@lucide/vue'
+import CmpFavoriteStar from '@/components/favorite/CmpFavoriteStar.vue'
 import CmpPracticeSettings from '@/components/question/CmpPracticeSettings.vue'
 import CmpQuestionEmpty from '@/components/question/CmpQuestionEmpty.vue'
 import UIPhrase from '@/components/question/UIPhrase.vue'
@@ -231,8 +232,19 @@ function onKey(event: KeyboardEvent, action: () => void) {
           <TableBody>
             <TableRow v-for="question in remaining" :key="question.id">
               <TableCell class="whitespace-normal wrap-anywhere">
-                {{ reversed ? targetsOf(question).join(' / ') : question.original }}
-                <UIWordFormBadge v-if="!reversed" :word-form="question.wordForm" />
+                <div class="flex items-start gap-1.5">
+                  <CmpFavoriteStar
+                    class="-my-0.5"
+                    :question-id="question.id"
+                    :course-id="question.courseId"
+                    :chapter-id="question.chapterId"
+                    :word="reversed ? targetsOf(question).join(' / ') : question.original"
+                  />
+                  <span class="min-w-0">
+                    {{ reversed ? targetsOf(question).join(' / ') : question.original }}
+                    <UIWordFormBadge v-if="!reversed" :word-form="question.wordForm" />
+                  </span>
+                </div>
               </TableCell>
               <TableCell class="text-right tabular-nums">{{ question.answeredNumber }}/{{ settings.matchCount }}</TableCell>
             </TableRow>
