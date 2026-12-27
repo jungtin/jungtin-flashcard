@@ -75,7 +75,8 @@ const en = {
     loadFailed: 'Your favorite words could not be loaded.', signIn: 'Sign in to keep your favorite words.',
     empty: 'No favorite words yet', emptyHint: 'Click the star beside a word and it shows up here.',
     course: 'Course', allCourses: 'All courses', selectAll: 'Select all', practice: 'Practice ({count})',
-    back: 'Back to favorites',
+    back: 'Back to favorites', practiceCourse: 'Practice favorites',
+    emptyCourse: 'No favorite words in this course yet',
   },
   toast: {
     subject: { course: 'Course', chapter: 'Chapter', question: 'Question', questions: 'Questions', record: 'Practice result', favorite: 'Favorite' },

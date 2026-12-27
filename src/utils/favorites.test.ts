@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { findFavorites } from '@/utils/favorites'
+import { favoritesInChapters, findFavorites } from '@/utils/favorites'
 import type { FavoriteReaders } from '@/utils/favorites'
 
 const favorite = (id: string, courseId = 'course', chapterId = 'chapter') => ({ id, courseId, chapterId, createdAt: 0 })
@@ -116,5 +116,23 @@ describe('findFavorites after a chapter moved', () => {
     const read = movedReaders()
     read.courses.mockRejectedValue(new Error('offline'))
     await expect(findFavorites([favorite('a', 'old')], read)).rejects.toThrow('offline')
+  })
+})
+
+describe('favoritesInChapters', () => {
+  const chapters = [{ id: 'chapter' }]
+
+  it('keeps the favorites of these chapters, in their order', () => {
+    const list = [favorite('b'), favorite('x', 'other', 'elsewhere'), favorite('a')]
+    expect(favoritesInChapters(list, chapters).map(({ id }) => id)).toEqual(['b', 'a'])
+  })
+
+  it('goes by the chapter, not by the course stored before the chapter moved', () => {
+    const list = [favorite('a', 'old-course'), favorite('b', 'course', 'gone')]
+    expect(favoritesInChapters(list, chapters).map(({ id }) => id)).toEqual(['a'])
+  })
+
+  it('finds nothing before the chapters are loaded', () => {
+    expect(favoritesInChapters([favorite('a')], [])).toEqual([])
   })
 })

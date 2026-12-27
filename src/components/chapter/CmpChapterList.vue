@@ -17,8 +17,10 @@ import { Separator } from '@/components/ui/separator'
 import { useAuthStore } from '@/stores/auth'
 import { useChapterStore } from '@/stores/chapters'
 import { useCourseStore } from '@/stores/courses'
+import { useFavoriteStore } from '@/stores/favorites'
 import { useIncorrectWordStore } from '@/stores/incorrect-words'
 import { usePracticeCountStore } from '@/stores/practice-counts'
+import { favoritesInChapters } from '@/utils/favorites'
 import { countWaiting } from '@/utils/incorrect-words'
 import { normalizeText } from '@/utils/text'
 import type { Chapter } from '@/types'
@@ -29,6 +31,7 @@ const courseStore = useCourseStore()
 const chapterStore = useChapterStore()
 const incorrectStore = useIncorrectWordStore()
 const countStore = usePracticeCountStore()
+const favoriteStore = useFavoriteStore()
 const route = useRoute()
 const router = useRouter()
 const modal = useTemplateRef<InstanceType<typeof ModalChapter>>('chapterModal')
@@ -43,6 +46,7 @@ const visibleChapters = computed(() =>
 
 /* Words waiting to be practised again */
 const waiting = computed(() => countWaiting(incorrectStore.words, chapterStore.chapters))
+const starred = computed(() => favoritesInChapters(favoriteStore.favorites, chapterStore.chapters).length)
 
 const form = reactive({ name: '' })
 const v$ = useVuelidate({ name: { required } }, form)
@@ -85,6 +89,16 @@ function confirmRemove(chapter: Chapter) {
     >
       {{ t('incorrect.practice') }}
       <span v-if="incorrectStore.loaded && chapterStore.loaded" class="tabular-nums">({{ waiting }})</span>
+    </Button>
+    <Button
+      v-if="authStore.user"
+      class="mt-2 h-auto min-h-9 shrink-0 whitespace-normal"
+      :variant="String(route.name).startsWith('course-favorites') ? 'default' : 'secondary'"
+      :disabled="!starred"
+      @click="router.push({ name: 'course-favorites', params: { courseId: route.params.courseId } })"
+    >
+      {{ t('favorite.practiceCourse') }}
+      <span v-if="favoriteStore.loaded && chapterStore.loaded" class="tabular-nums">({{ starred }})</span>
     </Button>
 
     <h2 class="mt-6 mb-3 text-sm font-medium">{{ t('chapter.title') }}</h2>

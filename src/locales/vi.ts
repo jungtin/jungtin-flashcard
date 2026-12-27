@@ -78,7 +78,8 @@ const vi: typeof en = {
     loadFailed: 'Không tải được các từ yêu thích.', signIn: 'Đăng nhập để lưu từ yêu thích.',
     empty: 'Chưa có từ yêu thích', emptyHint: 'Bấm ngôi sao bên cạnh một từ, từ đó sẽ hiện ở đây.',
     course: 'Khóa học', allCourses: 'Tất cả khóa học', selectAll: 'Chọn tất cả', practice: 'Luyện tập ({count})',
-    back: 'Về danh sách từ yêu thích',
+    back: 'Về danh sách từ yêu thích', practiceCourse: 'Luyện từ yêu thích',
+    emptyCourse: 'Khóa học này chưa có từ yêu thích nào',
   },
   toast: {
     subject: { course: 'khóa học', chapter: 'chương', question: 'câu hỏi', questions: 'các câu hỏi', record: 'kết quả luyện tập', favorite: 'từ yêu thích' },

@@ -8,6 +8,13 @@ export interface FavoriteReaders {
   question: (courseId: string, chapterId: string, questionId: string) => Promise<Question | null>
 }
 
+/* The favorites of one course, told by their chapter: a favorite keeps its old course until it
+   is corrected after its chapter has moved */
+export function favoritesInChapters(favorites: FavoriteWord[], chapters: Pick<Chapter, 'id'>[]) {
+  const ids = new Set(chapters.map(({ id }) => id))
+  return favorites.filter(({ chapterId }) => ids.has(chapterId))
+}
+
 /* Remembers each course with its chapters, so that it is read only once. A removed course is
    null: its chapters are left behind, but they no longer count */
 function courseReader(read: FavoriteReaders) {
