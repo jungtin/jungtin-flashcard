@@ -3,6 +3,7 @@ import {
   ALL_COURSES,
   courseFilterOf,
   coursesOf,
+  favoritesAmong,
   keepExisting,
   selectionState,
   setSelected,
@@ -68,4 +69,14 @@ describe('selection', () => {
       { id: '1', original: 'word 1', learning: 'từ', courseId: 'b', chapterId: 'b-chapter' },
       { id: '2', original: 'word 2', learning: 'từ', courseId: 'a', chapterId: 'a-chapter' },
     ]))
+})
+
+describe('favorites of a chapter', () => {
+  const questions = [{ id: '1' }, { id: '2' }, { id: '3' }]
+
+  it('keeps the starred words in the order of the chapter', () =>
+    expect(favoritesAmong(questions, new Set(['3', '1']))).toEqual([{ id: '1' }, { id: '3' }]))
+
+  it('ignores favorites of other chapters, and of words that are gone', () =>
+    expect(favoritesAmong(questions, new Set(['9']))).toEqual([]))
 })

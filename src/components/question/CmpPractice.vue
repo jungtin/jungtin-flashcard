@@ -18,13 +18,15 @@ import { Progress } from '@/components/ui/progress'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useCaretPosition } from '@/composables/use-caret-position'
 import { usePractice } from '@/composables/use-practice'
+import { favoritesAmong } from '@/utils/favorite-selection'
 import { DEFAULT_SETTINGS, formatDuration } from '@/utils/practice'
 import { targetsOf } from '@/utils/questions'
 import { FLAME_FROM } from '@/utils/streak'
 import type { PracticeQuestion, PracticeResult, PracticeSettings } from '@/types'
 
-/* The game itself. It knows nothing about where the questions come from */
-const props = defineProps<{ questions: PracticeQuestion[]; loading?: boolean }>()
+/* The game itself. It knows nothing about where the questions come from.
+   With `favoriteIds`, the settings offer to practise only those of them */
+const props = defineProps<{ questions: PracticeQuestion[]; loading?: boolean; favoriteIds?: ReadonlySet<string> }>()
 const emit = defineEmits<{ start: []; finish: [result: PracticeResult] }>()
 
 const { t } = useI18n()
@@ -48,6 +50,7 @@ function readAnswer() {
 const {
   answer,
   card,
+  current,
   elapsedMs,
   isCorrect,
   progress,
@@ -82,6 +85,12 @@ function enter() {
 
 const settingsOpen = ref(false)
 const reversed = computed(() => settings.value?.reversed ?? false)
+/* How a word is named in the direction of the practice */
+const wordOf = (question: PracticeQuestion) => (reversed.value ? targetsOf(question).join(' / ') : question.original)
+
+const favorites = computed(() => props.favoriteIds && favoritesAmong(props.questions, props.favoriteIds))
+/* Kept for "Practise again". Not part of the settings, so it isn't saved */
+const onlyFavorites = ref(false)
 
 /* Ask for the settings as soon as there is something to practise */
 const ready = computed(() => !props.loading && props.questions.length > 0)
@@ -97,10 +106,13 @@ watch(result, (value) => {
 })
 onBeforeUnmount(stop)
 
-function begin(chosen: PracticeSettings) {
-  if (!props.questions.length) return
+function begin(chosen: PracticeSettings, favoritesOnly: boolean) {
+  /* picked now, so that starring a word during the practice changes nothing */
+  const list = favoritesOnly ? (favorites.value ?? []) : props.questions
+  if (!list.length) return
+  onlyFavorites.value = favoritesOnly
   burst.value = null
-  start(props.questions, chosen)
+  start(list, chosen)
   emit('start')
 }
 
@@ -169,8 +181,18 @@ function onKey(event: KeyboardEvent, action: () => void) {
       <Card
         id="flashcard"
         aria-live="polite"
-        :class="['min-h-72 items-center justify-center px-6 text-center transition-colors', cardColor]"
+        :class="['relative min-h-72 items-center justify-center px-6 text-center transition-colors', cardColor]"
       >
+        <!-- only once graded, so that nothing distracts while answering -->
+        <CmpFavoriteStar
+          v-if="current && isCorrect !== null"
+          class="absolute top-3 right-3"
+          on-color
+          :question-id="current.id"
+          :course-id="current.courseId"
+          :chapter-id="current.chapterId"
+          :word="wordOf(current)"
+        />
         <template v-if="!card">
           <p class="text-3xl font-semibold">{{ t('practice.done') }}</p>
           <p class="text-lg tabular-nums">{{ t('practice.totalTime') }}: {{ formatDuration(elapsedMs) }}</p>
@@ -238,10 +260,10 @@ function onKey(event: KeyboardEvent, action: () => void) {
                     :question-id="question.id"
                     :course-id="question.courseId"
                     :chapter-id="question.chapterId"
-                    :word="reversed ? targetsOf(question).join(' / ') : question.original"
+                    :word="wordOf(question)"
                   />
                   <span class="min-w-0">
-                    {{ reversed ? targetsOf(question).join(' / ') : question.original }}
+                    {{ wordOf(question) }}
                     <UIWordFormBadge v-if="!reversed" :word-form="question.wordForm" />
                   </span>
                 </div>
@@ -256,6 +278,8 @@ function onKey(event: KeyboardEvent, action: () => void) {
     <CmpPracticeSettings
       v-model:open="settingsOpen"
       :initial="settings ?? DEFAULT_SETTINGS"
+      :initial-only-favorites="onlyFavorites"
+      :favorite-count="favorites?.length"
       @start="begin"
       @close-auto-focus="focusAnswer"
     />

@@ -47,7 +47,7 @@ const vi: typeof en = {
     settings: 'Cài đặt luyện tập', matchCount: 'Số lần đúng cần cho mỗi từ', secondsPerWord: 'Số giây cho mỗi từ',
     range: 'Nhập số nguyên từ {min} đến {max}', start: 'Bắt đầu luyện tập', again: 'Luyện lại',
     totalTime: 'Tổng thời gian', timeLeft: 'Số giây còn lại', timeUp: 'Hết giờ',
-    streak: 'Số câu đúng liên tiếp',
+    streak: 'Số câu đúng liên tiếp', onlyFavorites: 'Chỉ từ yêu thích ({count})',
   },
   incorrect: {
     practice: 'Luyện từ hay sai', loading: 'Đang tải...', loadFailed: 'Không tải được các từ hay sai.',
