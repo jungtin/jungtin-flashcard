@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import en from '@/locales/en'
+import vi from '@/locales/vi'
 import { appendChapter, moveChapter, removeChapter, sortChapters } from '@/utils/chapter-order'
 import { accentFor } from '@/utils/palette'
 import { draftError, duplicateTargets, parseBulk, pickNext, targetsOf, toQuestion } from '@/utils/questions'
@@ -61,11 +63,44 @@ describe('questions', () => {
   })
 
   it('accepts up to five learning words', () => {
-    const [five, six] = parseBulk('a\t1\t2\t3\t4\t5\nb\t1\t2\t3\t4\t5\t6')
+    const [five] = parseBulk('a\t1\t2\t3\t4\t5')
     expect(draftError({ ...five!, wordForm: 'noun' })).toBeNull()
-    expect(draftError(six!)).toBe('tooMany')
+    expect(draftError({ original: 'b', targets: ['1', '2', '3', '4', '5', '6'] })).toBe('tooMany')
     expect(draftError({ original: 'a', targets: [' '] })).toBe('missing')
     expect(draftError({ original: ' ', targets: ['b'] })).toBe('missing')
+  })
+
+  it('reads column G as the phrase, keeping the place of empty columns', () => {
+    expect(parseBulk('a\t1\t2\t3\t4\t5\tfull row\nb\t\t2\t\t\t\t with gaps \r\n')).toEqual([
+      { original: 'a', targets: ['1', '2', '3', '4', '5'], phrase: 'full row' },
+      { original: 'b', targets: ['2'], phrase: 'with gaps' },
+    ])
+    expect(parseBulk('c\t1\t\t\t\t\t\t\t')[0]).toStrictEqual({ original: 'c', targets: ['1'] })
+  })
+
+  it('reports anything after column G', () => {
+    const [row] = parseBulk('a\t1\t\t\t\t\tphrase\t\tmore\tand more')
+    expect(row).toMatchObject({ phrase: 'phrase', extra: 'more | and more' })
+    expect(draftError({ ...row!, wordForm: 'noun' })).toBe('extraColumns')
+  })
+
+  it('keeps a row with a phrase but no learning word, so it is not lost silently', () => {
+    const [row] = parseBulk('a\t\t\t\t\t\tphrase')
+    expect(row).toEqual({ original: 'a', targets: [''], phrase: 'phrase' })
+    expect(draftError(row!)).toBe('missing')
+  })
+
+  it('stores the trimmed phrase, and leaves the field out when it is blank', () => {
+    expect(toQuestion({ original: 'a', targets: ['b'], phrase: ' A sentence. ' }).phrase).toBe('A sentence.')
+    expect(toQuestion({ original: 'a', targets: ['b'], phrase: '  ' })).not.toHaveProperty('phrase')
+  })
+
+  it('has bulk examples that put their phrase in column G', () => {
+    for (const locale of [en, vi]) {
+      const drafts = parseBulk(locale.question.bulkExample)
+      expect(drafts.filter((draft) => draft.phrase)).toHaveLength(1)
+      expect(drafts.some((draft) => draft.extra)).toBe(false)
+    }
   })
 
   it('rejects a repeated learning word, whatever its case or spacing', () => {

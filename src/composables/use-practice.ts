@@ -5,6 +5,8 @@ import type { PracticeQuestion, PracticeResult, PracticeSettings, PracticeWord }
 
 /* How long the answer of a timed out word stays on screen */
 export const REVEAL_MS = 2000
+/* Longer for a word with a phrase, to leave time to read it */
+export const PHRASE_REVEAL_MS = 4000
 /* An Enter pressed to answer can arrive just after the time ran out. It must not skip the answer */
 export const ENTER_GUARD_MS = 300
 const TICK_MS = 100
@@ -100,7 +102,7 @@ export function usePractice({ readAnswer }: { readAnswer?: () => string } = {}) 
     check(typed)
     timedOut.value = true
     timedOutAt = now.value
-    deadline.value = now.value + REVEAL_MS
+    deadline.value = now.value + (card.value?.phrase ? PHRASE_REVEAL_MS : REVEAL_MS)
   }
 
   function tick() {

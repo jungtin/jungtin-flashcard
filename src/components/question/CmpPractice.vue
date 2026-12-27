@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { Check, Timer, X } from '@lucide/vue'
 import CmpPracticeSettings from '@/components/question/CmpPracticeSettings.vue'
 import CmpQuestionEmpty from '@/components/question/CmpQuestionEmpty.vue'
+import UIPhrase from '@/components/question/UIPhrase.vue'
 import UIStreakBurst from '@/components/question/UIStreakBurst.vue'
 import UIStreakCount from '@/components/question/UIStreakCount.vue'
 import UIStreakFlame from '@/components/question/UIStreakFlame.vue'
@@ -182,6 +183,8 @@ function onKey(event: KeyboardEvent, action: () => void) {
           <p class="text-4xl font-semibold wrap-anywhere sm:text-5xl">{{ card.answers.join(' / ') }}</p>
         </template>
         <UIWordFormBadge v-if="card && originalShown" :word-form="card.wordForm" size="lg" />
+        <!-- only once graded, in either direction: it usually contains the answer -->
+        <UIPhrase v-if="card && isCorrect !== null" :phrase="card.phrase" class="text-lg italic" />
       </Card>
 
       <template v-if="card">

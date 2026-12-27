@@ -56,9 +56,10 @@ async function insert() {
         {{ t('question.bulkHint') }} <a href="https://docs.google.com/spreadsheets/u/0/">Google Sheets</a>.
       </FieldDescription>
     </Field>
-    <div class="grid gap-2 text-sm text-muted-foreground">
+    <!-- min-w-0, so that the long example scrolls in its box instead of widening the page -->
+    <div class="grid min-w-0 gap-2 text-sm text-muted-foreground">
       <p>{{ t('question.bulkMultiHint', { max: MAX_TARGETS }) }}</p>
-      <div class="flex items-start gap-2 rounded-lg border bg-muted p-3 text-foreground">
+      <div class="flex min-w-0 items-start gap-2 rounded-lg border bg-muted p-3 text-foreground">
         <pre class="min-w-0 flex-1 overflow-x-auto font-mono [tab-size:8]"><code>{{ t('question.bulkExample') }}</code></pre>
         <Button
           variant="ghost"
@@ -82,6 +83,7 @@ async function insert() {
             <TableHead>{{ t('question.original') }}</TableHead>
             <TableHead>{{ t('question.wordForm') }}</TableHead>
             <TableHead>{{ t('question.learning') }}</TableHead>
+            <TableHead>{{ t('question.phrase') }}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -97,6 +99,13 @@ async function insert() {
               <p v-if="errors[index] === 'missing' || errors[index] === 'tooMany'" role="alert" class="mt-1 text-sm text-destructive">
                 {{ t(errors[index] === 'tooMany' ? 'question.targetTooMany' : 'question.targetMissing', { max: MAX_TARGETS }) }}
               </p>
+            </TableCell>
+            <TableCell class="align-top whitespace-normal">
+              <Textarea v-model="draft.phrase" class="min-w-48" :aria-label="t('question.phrase')" />
+              <div v-if="draft.extra" role="alert" class="mt-1 grid justify-items-start gap-1">
+                <p class="text-sm wrap-anywhere text-destructive">{{ t('question.extraColumns', { text: draft.extra }) }}</p>
+                <Button variant="outline" size="sm" @click="delete draft.extra">{{ t('question.dropExtra') }}</Button>
+              </div>
             </TableCell>
           </TableRow>
         </TableBody>

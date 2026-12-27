@@ -1,4 +1,4 @@
-import { addDoc, collection, deleteDoc, doc, getDocFromServer, onSnapshot, updateDoc, writeBatch } from 'firebase/firestore'
+import { addDoc, collection, deleteDoc, deleteField, doc, getDocFromServer, onSnapshot, updateDoc, writeBatch } from 'firebase/firestore'
 import type { DocumentSnapshot, FirestoreError, Unsubscribe } from 'firebase/firestore'
 import type { Question, QuestionData } from '@/types'
 import { db } from '@/services/firebase'
@@ -35,13 +35,17 @@ export const createQuestions = async (courseId: string, chapterId: string, list:
   }
 }
 
+/* An empty phrase removes the field: a question without one doesn't have it */
 export const updateQuestion = (
   courseId: string,
   chapterId: string,
   questionId: string,
   data: Partial<QuestionData>,
 ) =>
-  updateDoc(questionRef(courseId, chapterId, questionId), data)
+  updateDoc(questionRef(courseId, chapterId, questionId), {
+    ...data,
+    ...(data.phrase === '' && { phrase: deleteField() }),
+  })
 
 export const deleteQuestion = (courseId: string, chapterId: string, questionId: string) =>
   deleteDoc(questionRef(courseId, chapterId, questionId))

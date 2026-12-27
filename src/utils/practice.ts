@@ -12,11 +12,11 @@ export const SETTING_LIMITS = {
 
 /* What the card asks, and every answer it accepts */
 export function cardOf(question: Question, reversed: boolean) {
-  const { original, wordForm } = question
+  const { original, wordForm, phrase } = question
   const targets = targetsOf(question)
   return reversed
-    ? { question: targets.join(' / '), answers: [original], wordForm }
-    : { question: original, answers: targets, wordForm }
+    ? { question: targets.join(' / '), answers: [original], wordForm, phrase }
+    : { question: original, answers: targets, wordForm, phrase }
 }
 
 export const isAccepted = (typed: string, answers: string[]) =>

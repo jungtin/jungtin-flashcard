@@ -35,6 +35,8 @@ export interface Question {
   alternatives?: string[]
   /* Required for new questions. Older documents don't have the field */
   wordForm?: WordForm
+  /* An example sentence, shown as "Example". Left out when there is none */
+  phrase?: string
 }
 
 /* A question in a practice, which can mix several chapters */
@@ -86,6 +88,9 @@ export interface QuestionDraft {
   original: string
   targets: string[]
   wordForm?: WordForm /* not chosen yet */
+  phrase?: string
+  /* Pasted text after the last column of the bulk add. It must be dropped before saving */
+  extra?: string
 }
 
 /* The signed-in Google account */
