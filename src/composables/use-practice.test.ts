@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ENTER_GUARD_MS, PHRASE_REVEAL_MS, REVEAL_MS, usePractice } from '@/composables/use-practice'
 import type { PracticeQuestion, PracticeSettings } from '@/types'
 
-const cat: PracticeQuestion = { id: '1', chapterId: 'a', original: 'cat', learning: 'mèo' }
-const dog: PracticeQuestion = { id: '2', chapterId: 'b', original: 'dog', learning: 'chó' }
+const cat: PracticeQuestion = { id: '1', courseId: 'k', chapterId: 'a', original: 'cat', learning: 'mèo' }
+const dog: PracticeQuestion = { id: '2', courseId: 'k', chapterId: 'b', original: 'dog', learning: 'chó' }
 const settings: PracticeSettings = { matchCount: 2, secondsPerWord: 5, reversed: false }
 
 describe('usePractice', () => {

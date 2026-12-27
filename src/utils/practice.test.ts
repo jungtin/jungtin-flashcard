@@ -9,7 +9,7 @@ import {
   toPracticeWord,
 } from '@/utils/practice'
 
-const question = { id: 'q', chapterId: 'c', original: 'friend', learning: 'bạn', alternatives: ['が'] }
+const question = { id: 'q', courseId: 'k', chapterId: 'c', original: 'friend', learning: 'bạn', alternatives: ['が'] }
 
 describe('practice', () => {
   it('asks in either direction', () => {
@@ -32,6 +32,8 @@ describe('practice', () => {
   })
 
   it('leaves out a missing word form', () => expect('wordForm' in toPracticeWord(question)).toBe(false))
+
+  it('keeps the course out of the saved word', () => expect('courseId' in toPracticeWord(question)).toBe(false))
 
   it('counts answers and keeps the wrong ones as typed', () => {
     let word = toPracticeWord(question)

@@ -22,7 +22,8 @@ function setLocale(value: unknown) {
       <router-link class="flex items-center gap-2 font-semibold text-primary" to="/">
         <!-- decorative: the name beside it says the same -->
         <img :src="brandIcon" alt="" class="size-7" />
-        {{ t('nav.home') }}
+        <!-- on a phone the links need the room, but screen readers still get the name -->
+        <span class="sr-only sm:not-sr-only">{{ t('nav.home') }}</span>
       </router-link>
       <router-link
         class="text-sm text-muted-foreground hover:text-foreground"
@@ -38,6 +39,14 @@ function setLocale(value: unknown) {
         :to="{ name: 'history' }"
       >
         {{ t('history.nav') }}
+      </router-link>
+      <router-link
+        v-if="authStore.user"
+        class="text-sm text-muted-foreground hover:text-foreground"
+        active-class="font-medium text-foreground"
+        :to="{ name: 'favorites' }"
+      >
+        {{ t('favorite.nav') }}
       </router-link>
       <ToggleGroup
         class="ml-auto"

@@ -14,7 +14,7 @@ const questionStore = useQuestionStore()
 const recordStore = usePracticeRecordStore()
 const lastChapter = useLastChapter()
 const questions = computed(() =>
-  questionStore.questions.map((question) => ({ ...question, chapterId: props.chapterId })),
+  questionStore.questions.map((question) => ({ ...question, courseId: props.courseId, chapterId: props.chapterId })),
 )
 
 const recordId = ref<string | null>(null)
