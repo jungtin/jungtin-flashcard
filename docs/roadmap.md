@@ -430,3 +430,7 @@ Files: `chapter-repository.ts`, `question-repository.ts`, `practice-repository.t
 
 Files: `CmpChapterList.vue`, a new page, the list and its logic shared with the Favorites page, `router.ts`,
 `src/utils/favorites.ts`, locales.
+
+Added to the same pull request at the owner's request:
+
+- A course card lifts on hover, like a chapter.

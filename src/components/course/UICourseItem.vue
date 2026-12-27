@@ -12,7 +12,7 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <Card class="pt-0">
+  <Card class="pt-0 transition hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none">
     <div :class="['h-40', accentFor(course.id)]">
       <!-- Decorative, so the alt text is empty. The colour stays visible until the picture loads. -->
       <img v-if="coverUrl" :src="coverUrl" alt="" loading="lazy" class="size-full object-cover" />
