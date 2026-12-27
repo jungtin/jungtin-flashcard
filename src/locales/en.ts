@@ -10,6 +10,7 @@ const en = {
     title: 'Courses', new: 'New course', open: "Let's go", createTitle: 'Create course', updateTitle: 'Update course',
     name: 'Name', description: 'Description', empty: 'No courses yet', emptyHint: 'Create your first course to start learning.',
     removeTitle: 'Remove "{name}"?', removeHint: 'The course will no longer be available. This cannot be undone.',
+    changeCover: 'Change picture',
   },
   chapter: {
     title: 'Chapters', placeholder: 'New chapter name', updateTitle: 'Update chapter', name: 'Name',
@@ -75,7 +76,8 @@ const en = {
     loadFailed: 'Your favorite words could not be loaded.', signIn: 'Sign in to keep your favorite words.',
     empty: 'No favorite words yet', emptyHint: 'Click the star beside a word and it shows up here.',
     course: 'Course', allCourses: 'All courses', selectAll: 'Select all', practice: 'Practice ({count})',
-    back: 'Back to favorites',
+    back: 'Back to favorites', practiceCourse: 'Practice favorites',
+    emptyCourse: 'No favorite words in this course yet',
   },
   toast: {
     subject: { course: 'Course', chapter: 'Chapter', question: 'Question', questions: 'Questions', record: 'Practice result', favorite: 'Favorite' },

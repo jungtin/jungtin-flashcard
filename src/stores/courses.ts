@@ -1,7 +1,7 @@
 import { ref, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 import * as repository from '@/services/course-repository'
-import { fetchStillUrls, findGifId } from '@/services/giphy-service'
+import { fetchStillUrls, findGifId, findRandomGifId } from '@/services/giphy-service'
 import { useToastStore } from '@/stores/toast'
 import type { Course, CourseData } from '@/types'
 import type { Unsubscribe } from 'firebase/firestore'
@@ -72,7 +72,25 @@ export const useCourseStore = defineStore('courses', () => {
       return repository.updateCourse(id, hasCover ? data : await withCover(data))
     })
 
+  /* The courses whose picture is being changed */
+  const changingCovers = shallowRef<ReadonlySet<string>>(new Set())
+
+  /* A random picture, about the name when GIPHY has one. The listener then loads it */
+  async function changeCover({ id, name, description, gifId }: Course) {
+    if (changingCovers.value.has(id)) return
+    changingCovers.value = new Set([...changingCovers.value, id])
+    await toast.run('update', 'course', async () => {
+      const next = await findRandomGifId(name, gifId)
+      if (!next) throw new Error('GIPHY has no other picture for this course')
+      await repository.updateCourse(id, { name, description, gifId: next })
+    })
+    changingCovers.value = new Set([...changingCovers.value].filter((item) => item !== id))
+  }
+
   const remove = (id: string) => toast.run('delete', 'course', () => repository.deleteCourse(id))
 
-  return { courses, loaded, covers, currentCourse, subscribe, unsubscribe, open, close, create, update, remove }
+  return {
+    courses, loaded, covers, currentCourse, changingCovers,
+    subscribe, unsubscribe, open, close, create, update, changeCover, remove,
+  }
 })

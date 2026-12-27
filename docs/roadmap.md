@@ -1,6 +1,6 @@
 # Roadmap
 
-The next features, split into twelve pull requests. Each one is built in its own session, so this file
+The next features, split into fourteen pull requests. Each one is built in its own session, so this file
 holds everything a new session needs to know. Read [guidelines.md](guidelines.md) first.
 
 ## Status
@@ -19,6 +19,8 @@ holds everything a new session needs to know. Read [guidelines.md](guidelines.md
 | 10 | [Favorites while practising](#pr-10-favorites-while-practising) | 9 | 8 | Done    |
 | 11 | [Practice count](#pr-11-practice-count)      | 4          | 8    | Done    |
 | 12 | [Move a chapter](#pr-12-move-a-chapter)      | 8, 11      | 9    | Done    |
+| 13 | [Stars on the result](#pr-13-stars-on-the-result) | 10  | 10   | Done    |
+| 14 | [Course favorites](#pr-14-course-favorites)  | 9, 12      | 10   | Done    |
 
 PRs in the same wave can run in parallel. Start a wave only after the previous one is merged.
 The numbers are not ticket numbers: ask the owner for the `FLASH-xx` of each pull request.
@@ -130,7 +132,7 @@ interface FavoriteWord {
 The number of incorrect answers is always `seen - correct`, so it is not stored. Firestore rejects
 `undefined`: leave out `wordForm` or `phrase` when a question has none.
 
-PRs 10 to 12 do not change the data model.
+PRs 10 to 14 do not change the data model.
 
 PR 2 produces the practice result in memory. PR 4 saves it and PR 5 derives the incorrect words from it.
 
@@ -405,3 +407,32 @@ Firestore. Trying it for real changes the owner's data, so ask first.
 Files: `chapter-repository.ts`, `question-repository.ts`, `practice-repository.ts`, `favorite-repository.ts`,
 `chapters.ts`, `favorites.ts`, `practice-records.ts`, `src/utils/favorites.ts`, `src/utils/chapter-order.ts`,
 `CmpChapterList.vue`, `UIChapterItem.vue`, a new dialog, `ViewHistory.vue`, locales.
+
+## PR 13: Stars on the result
+
+- The result screen shown after a practice has a star beside each word, so that a word can be added to or
+  removed from the favorites there.
+- The history has none.
+
+## PR 14: Course favorites
+
+- A "Practice favorites (n)" button on the course page, below "Practice incorrect words". Disable it at 0 and
+  hide it from visitors.
+- It opens a list of the course's favorite words, with the checkboxes, "Select all" and "Practice (n)" of the
+  Favorites page. There is no course filter.
+- Clicking anywhere on a word ticks or unticks it, on this list and on the Favorites page. The star only
+  stars.
+- A favorite belongs to the course when its `chapterId` is among the chapters of that course. Its stored
+  `courseId` can be old after [PR 12](#pr-12-move-a-chapter).
+- The record is saved like one from the Favorites page, with `courseId: null` and `chapterId: null`. The
+  history shows "Favorites" and the incorrect words stay as they are. A record with a course and no chapter
+  already means incorrect words, so naming the course would need a new field.
+
+Files: `CmpChapterList.vue`, a new page, the list and its logic shared with the Favorites page, `router.ts`,
+`src/utils/favorites.ts`, locales.
+
+Added to the same pull request at the owner's request:
+
+- A course card lifts on hover, like a chapter.
+- A button on each course card picks another picture with GIPHY's random endpoint, about the course name
+  if it has one, otherwise any. Only the owner sees it, because only the owner can write a course.

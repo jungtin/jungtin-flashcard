@@ -12,7 +12,7 @@ const vi: typeof en = {
   course: {
     title: 'Khóa học', new: 'Khóa học mới', open: 'Vào học', createTitle: 'Tạo khóa học', updateTitle: 'Cập nhật khóa học',
     name: 'Tên', description: 'Mô tả', empty: 'Chưa có khóa học', emptyHint: 'Tạo khóa học đầu tiên để bắt đầu.',
-    removeTitle: 'Xóa "{name}"?', removeHint: 'Bạn sẽ không mở lại được khóa học này. Không thể hoàn tác.',
+    removeTitle: 'Xóa "{name}"?', removeHint: 'Bạn sẽ không mở lại được khóa học này. Không thể hoàn tác.', changeCover: 'Đổi hình',
   },
   chapter: {
     title: 'Chương', placeholder: 'Tên chương mới', updateTitle: 'Cập nhật chương', name: 'Tên',
@@ -78,7 +78,8 @@ const vi: typeof en = {
     loadFailed: 'Không tải được các từ yêu thích.', signIn: 'Đăng nhập để lưu từ yêu thích.',
     empty: 'Chưa có từ yêu thích', emptyHint: 'Bấm ngôi sao bên cạnh một từ, từ đó sẽ hiện ở đây.',
     course: 'Khóa học', allCourses: 'Tất cả khóa học', selectAll: 'Chọn tất cả', practice: 'Luyện tập ({count})',
-    back: 'Về danh sách từ yêu thích',
+    back: 'Về danh sách từ yêu thích', practiceCourse: 'Luyện từ yêu thích',
+    emptyCourse: 'Khóa học này chưa có từ yêu thích nào',
   },
   toast: {
     subject: { course: 'khóa học', chapter: 'chương', question: 'câu hỏi', questions: 'các câu hỏi', record: 'kết quả luyện tập', favorite: 'từ yêu thích' },

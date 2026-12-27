@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fetchStillUrls, findGifId } from '@/services/giphy-service'
+import { fetchStillUrls, findGifId, findRandomGifId } from '@/services/giphy-service'
 
 const fetchMock = vi.fn()
-const answer = (data: unknown[]) => fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ data })))
+const answer = (data: unknown) => fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ data })))
 const requestedUrl = () => new URL(String(fetchMock.mock.calls[0]?.[0]))
 
 beforeEach(() => {
@@ -44,6 +44,36 @@ describe('findGifId', () => {
   it('throws when GIPHY refuses, for example over the rate limit', async () => {
     fetchMock.mockResolvedValueOnce(new Response('', { status: 429 }))
     await expect(findGifId('japanese')).rejects.toThrow('429')
+  })
+})
+
+describe('findRandomGifId', () => {
+  const tagOf = (call: number) => new URL(String(fetchMock.mock.calls[call]?.[0])).searchParams.get('tag')
+
+  it('asks for a random picture about the keyword', async () => {
+    answer({ id: 'b', images: {} })
+    expect(await findRandomGifId(' japanese ', 'a')).toBe('b')
+    expect(requestedUrl().pathname).toBe('/v1/gifs/random')
+    expect(tagOf(0)).toBe('japanese')
+  })
+
+  it('asks again without the keyword when it matches nothing', async () => {
+    answer([])
+    answer({ id: 'b', images: {} })
+    expect(await findRandomGifId('nothing')).toBe('b')
+    expect(tagOf(1)).toBeNull()
+  })
+
+  it('asks again when it gets the current picture', async () => {
+    answer({ id: 'a', images: {} })
+    answer({ id: 'b', images: {} })
+    expect(await findRandomGifId('japanese', 'a')).toBe('b')
+  })
+
+  it('returns null when neither try gives another picture', async () => {
+    answer([])
+    answer({ id: 'a', images: {} })
+    expect(await findRandomGifId('japanese', 'a')).toBeNull()
   })
 })
 
